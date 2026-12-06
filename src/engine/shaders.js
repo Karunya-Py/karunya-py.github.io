@@ -135,7 +135,7 @@ void main(){
   vec3 fw,rt,up;cam(fw,rt,up);vec3 d=p-RO;float z=dot(d,fw);
   vec2 uv=vec2(dot(d,rt),dot(d,up))/z*FOC;gl_Position=vec4(uv*min(R.x,R.y)/R,0.,1.);
   if(ty>3.5||z<.5){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=0.;vC=vec4(0.);vE=0.;return;}
-  float base=a1.y*.02*PX/z;
+  float base=min(a1.y*.02*PX/z,.06*min(R.x,R.y));
   float coc=7.*abs(z-FD)/z*PX/840.;
   float sz=max(base,.9)+coc;
   vE=clamp(coc/sz,0.,1.);

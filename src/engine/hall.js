@@ -95,7 +95,7 @@ async function loadEnv(){const r=rect(),kind=r.width>=r.height*.9?'wide':'tall';
 const NMAX=TIERS[2].n+TIERS[2].dust;
 const X=new Float32Array(NMAX),Y=new Float32Array(NMAX),Z=new Float32Array(NMAX),VX=new Float32Array(NMAX),VY=new Float32Array(NMAX),VZ=new Float32Array(NMAX);
 const KP=new Float32Array(NMAX),OX=new Float32Array(NMAX),OY=new Float32Array(NMAX),OZ=new Float32Array(NMAX);
-const TY=new Uint8Array(NMAX),AGE=new Float32Array(NMAX),SZ=new Float32Array(NMAX),BR=new Float32Array(NMAX),PH=new Float32Array(NMAX);
+const TY=new Uint8Array(NMAX),AGE=new Float32Array(NMAX),SZ=new Float32Array(NMAX),SZ0=new Float32Array(NMAX),BR=new Float32Array(NMAX),PH=new Float32Array(NMAX);
 const BD=new Int32Array(NMAX*3).fill(-1);
 const HS=1<<15,head=new Int32Array(HS),nxt=new Int32Array(NMAX);let CS=.22,RB=.22,REST=.11,SNAP=.09,FUSE=.04;
 let NP=Q.n,ND=Q.dust,dead=[];
@@ -111,7 +111,7 @@ function knot(ty,phi,tt){const K=KN[ty===1?1:0],a=phi,sp=tt*K.spin,br=1+.06*Math
 function seedParticle(i,type){const K=KN[type];KP[i]=rnd()*6.2832;const g=[gauss(),gauss(),gauss()];
   OX[i]=g[0]*K.tube;OY[i]=g[1]*K.tube;OZ[i]=g[2]*K.tube;knot(type,KP[i],0);
   X[i]=tgt[0]+OX[i]*R0;Y[i]=tgt[1]+OY[i]*R0;Z[i]=tgt[2]+OZ[i]*R0;VX[i]=VY[i]=VZ[i]=0;TY[i]=type;AGE[i]=0;}
-function look(i){SZ[i]=.5+2.3*Math.pow(rnd(),7);BR[i]=.55+.45*rnd();PH[i]=rnd();}
+function look(i){SZ[i]=SZ0[i]=.5+2.3*Math.pow(rnd(),7);BR[i]=.55+.45*rnd();PH[i]=rnd();}
 function seedAll(){dead=[];for(let i=0;i<NP;i++){seedParticle(i,i%3===0?1:0);look(i);}   /* ~1/3 imagination, so colour stays an accent */
   for(let i=NP;i<NP+ND;i++){TY[i]=3;X[i]=rnd()*12-2;Y[i]=.3+rnd()*13;Z[i]=-13+rnd()*15;VX[i]=VY[i]=VZ[i]=0;SZ[i]=.5+rnd()*.8;BR[i]=.4+.6*rnd();PH[i]=rnd();}
   for(let i=NP+ND;i<NMAX;i++)TY[i]=4;BD.fill(-1);}
@@ -131,13 +131,13 @@ function collideRange(a,b){for(let i=a;i<b;i++){const t=TY[i];if(t>1)continue;
       if(TY[i]!==t)return;if(TY[j]>1||TY[j]===t)continue;const ex=X[j]-X[i],ey=Y[j]-Y[i],ez=Z[j]-Z[i],d=ex*ex+ey*ey+ez*ez;
       if(d<SNAP*SNAP){for(const s of[i,j])for(let k=0;k<3;k++)if(BD[s*3+k]!==-1){BD[s*3+k]=-1;break;}}       /* a bond breaks, silently */
       if(d<FUSE*FUSE){X[i]=(X[i]+X[j])/2;Y[i]=(Y[i]+Y[j])/2;Z[i]=(Z[i]+Z[j])/2;VX[i]=(VX[i]+VX[j])/2;VY[i]=(VY[i]+VY[j])/2;VZ[i]=(VZ[i]+VZ[j])/2;
-        TY[i]=2;AGE[i]=0;SZ[i]=Math.max(SZ[i],SZ[j])*1.1;PH[i]=t===1?PH[i]:PH[j];TY[j]=4;dead.push(j);BD.fill(-1,i*3,i*3+3);BD.fill(-1,j*3,j*3+3);return;}}}}}
+        TY[i]=2;AGE[i]=0;SZ[i]=Math.max(SZ0[i],SZ0[j])*1.1;PH[i]=t===1?PH[i]:PH[j];TY[j]=4;dead.push(j);BD.fill(-1,i*3,i*3+3);BD.fill(-1,j*3,j*3+3);return;}}}}}
 let t=0,frame=0;const ptr={x:0,y:0,on:false,down:false,vx:0,vy:0,vz:0};let pulse=0;
 function step(dt){t+=dt;frame++;
   const SC=R0/2.5,damp=Math.exp(-2.1*dt),PR=.9*SC*SC;
   let pD=null;if(ptr.on)pD=ray(ptr.x,ptr.y);
   for(let i=0;i<NP;i++){const ty=TY[i];if(ty>2)continue;AGE[i]+=dt;const K=KN[ty===1?1:0];
-    KP[i]+=K.flow*dt;knot(ty===2?0:ty,KP[i],t);
+    KP[i]=(KP[i]+K.flow*dt+6.2832)%6.2832;knot(ty===2?0:ty,KP[i],t);
     const x=X[i],y=Y[i],z=Z[i];
     let ax=(tgt[0]+OX[i]*R0-x)*K.k,ay=(tgt[1]+OY[i]*R0-y)*K.k,az=(tgt[2]+OZ[i]*R0-z)*K.k;
     if(ty===2){ax*=.5;ay*=.5;az*=.5;}
@@ -149,6 +149,7 @@ function step(dt){t+=dt;frame++;
     if(pD){const ex=x-RO[0],ey=y-RO[1],ez=z-RO[2],pr=ex*pD[0]+ey*pD[1]+ez*pD[2],cx=ex-pD[0]*pr,cy=ey-pD[1]*pr,cz=ez-pD[2]*pr,dd=cx*cx+cy*cy+cz*cz;
       if(dd<PR){const f=(PR-dd)/PR,st=ptr.down?3.4:1.2,ps=ptr.down?1.8:.5;ax+=ptr.vx*f*st+cx*f*ps;ay+=ptr.vy*f*st+cy*f*ps;az+=ptr.vz*f*st+cz*f*ps;}}
     if(pulse>0){const rx=x-CEN[0],ry=y-CEN[1],rz=z-CEN[2],l=Math.hypot(rx,ry,rz)+1e-3;ax+=rx/l*pulse*3;ay+=ry/l*pulse*3;az+=rz/l*pulse*3;}
+    if(!Number.isFinite(ax+ay+az)){seedParticle(i,ty===1?1:0);continue;}
     VX[i]=(VX[i]+ax*dt)*damp;VY[i]=(VY[i]+ay*dt)*damp;VZ[i]=(VZ[i]+az*dt)*damp;}
   for(let i=0;i<NP;i++){if(TY[i]>2)continue;X[i]+=VX[i]*dt;Y[i]+=VY[i]*dt;Z[i]+=VZ[i]*dt;}
   for(let i=NP;i<NP+ND;i++){const x=X[i],y=Y[i];VX[i]=(VX[i]+(Math.sin(y*.7+t*.2+PH[i]*6)*.05)*dt)*.995;VY[i]=(VY[i]+(Math.cos(x*.6-t*.17)*.04+.006)*dt)*.995;VZ[i]=(VZ[i]+Math.sin(x*.5+y*.4+t*.15)*.04*dt)*.995;
@@ -157,7 +158,7 @@ function step(dt){t+=dt;frame++;
   const cs=Math.ceil(NP/4),rs=Math.ceil(NP/10);collideRange((frame%4)*cs,Math.min(NP,(frame%4+1)*cs));rebondRange((frame%10)*rs,Math.min(NP,(frame%10+1)*rs));
   /* a mixed particle parts back into one logic and one imagination particle, each returning to its own knot */
   for(let i=0;i<NP;i++){if(TY[i]===2&&AGE[i]>7&&dead.length&&rnd()<.006){const j=dead.pop();
-      TY[i]=0;AGE[i]=0;TY[j]=1;AGE[j]=0;KP[j]=KP[i];X[j]=X[i];Y[j]=Y[i];Z[j]=Z[i];VX[j]=-VX[i];VY[j]=-VY[i];VZ[j]=-VZ[i];
+      TY[i]=0;AGE[i]=0;SZ[i]=SZ0[i];{const h=[gauss(),gauss(),gauss()];OX[i]=h[0]*KN[0].tube;OY[i]=h[1]*KN[0].tube;OZ[i]=h[2]*KN[0].tube;}TY[j]=1;AGE[j]=0;KP[j]=KP[i];X[j]=X[i];Y[j]=Y[i];Z[j]=Z[i];VX[j]=-VX[i];VY[j]=-VY[i];VZ[j]=-VZ[i];
       const g=[gauss(),gauss(),gauss()];OX[j]=g[0]*KN[1].tube;OY[j]=g[1]*KN[1].tube;OZ[j]=g[2]*KN[1].tube;look(j);}}
   pulse=Math.max(0,pulse-dt*1.5);ptr.vx*=.9;ptr.vy*=.9;ptr.vz*=.9;}
 
