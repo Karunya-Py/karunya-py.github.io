@@ -66,7 +66,7 @@ export default function Stack() {
             </section>
           ))}
         </div>
-        <p className="st-lang">Languages: Python, Java, C, C++ and SQL. <span className="st-next">Learning Rust.</span></p>
+        <p className="st-lang">Languages: Python, Java, C and SQL. <span className="st-next">Learning Rust.</span></p>
       </div>
     </section>
   );
