@@ -23,9 +23,7 @@ const AGENTS = [
 /* what comes next, dated so it stays honest; update the date when the plan moves */
 const NEXT_UPDATED = 'December 2026';
 const NEXT = [
-  { when: 'Now', title: 'Protein model', line: 'Trained. Now: does its attention find real 3D contacts?', state: 'now' },
-  { when: 'Next', title: 'A domain project', line: 'Machine learning applied to a field outside software', state: 'next' },
-  { when: 'Next', title: 'MyDBMS', line: 'A small database in Rust, with its own query language', state: 'next' },
+  { when: 'Now', title: 'MyDBMS', line: 'A small database in Rust, with its own query language', state: 'now' },
   { when: 'From 15 Jan', title: 'Open-source month', line: 'A month of fixes merged into other people’s projects', state: 'next' },
 ];
 
@@ -47,7 +45,7 @@ const STOPS = [
   },
   {
     tick: 'Next', era: 'Year 2', title: 'What comes next',
-    body: 'Spine took five days from an empty folder to v1.0. The plan is four projects built from scratch by 15 January, then a month on open source.',
+    body: 'Spine took five days from an empty folder to v1.0. The protein model is done too. Next is a database in Rust, learning the language as I go, with a first release by 15 January. Then a month on open source.',
     media: 'now',
   },
 ];

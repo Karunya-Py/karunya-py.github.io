@@ -19,16 +19,16 @@ const GROUPS = [
     k: 'Machine learning', n: '02', items: [
       ['NumPy', 'A transformer and its backward pass, by hand'],
       ['CuPy', 'Training it on a GPU'],
-      ['PyTorch', 'Checking the protein model'],
+      ['PyTorch', 'Checking the protein model, then training it again'],
       ['Transformers', 'Attention, from the maths up'],
       ['XGBoost', 'Tata Motors prediction'],
     ],
   },
   {
     k: 'Backend and data', n: '03', items: [
-      ['FastAPI', 'K_LIB and agent APIs'],
-      ['SQL / MySQL', 'Every table in K_LIB'],
-      ['Supabase', 'Client products'],
+      ['FastAPI', 'IC Manage, K_LIB and agent APIs'],
+      ['SQL / MySQL / Postgres', 'Every table in K_LIB and IC Manage'],
+      ['Supabase', 'Logins and data in IC Manage'],
       ['Docker', 'Packaging agents to share'],
     ],
   },
@@ -67,7 +67,7 @@ export default function Stack() {
             </section>
           ))}
         </div>
-        <p className="st-lang">Languages: Python, Java, C, C++ and SQL. <span className="st-next">Learning Rust.</span></p>
+        <p className="st-lang">Languages: Python, Java, C, C++ and SQL. <span className="st-next">Learning Rust, by building a database.</span></p>
       </div>
     </section>
   );

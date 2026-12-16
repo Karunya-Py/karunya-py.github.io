@@ -1,4 +1,4 @@
-/* Two figures drawn from the projects themselves, in the site's one colour rule:
+/* Figures drawn from the projects themselves, in the site's one colour rule:
    white is what is built (logic), opal is what is still being explored (imagination). */
 
 const W = '#f4f4f2', DIM = 'rgba(244,244,242,.55)', LINE = 'rgba(244,244,242,.35)', OPAL = '#bab3ec';
@@ -27,12 +27,12 @@ const Defs = () => (
     </marker>
   </defs>
 );
-const Legend = ({ y, x = 24 }) => (
+const Legend = ({ y, x = 24, next = 'next' }) => (
   <g fontSize="12" transform={`translate(${x - 24} 0)`}>
     <rect x="24" y={y} width="16" height="10" rx="3" fill="rgba(244,244,242,.06)" stroke="rgba(244,244,242,.4)" />
     <text x="48" y={y + 9} fill={DIM}>built</text>
     <rect x="104" y={y} width="16" height="10" rx="3" fill="none" stroke={OPAL} strokeDasharray="3 3" />
-    <text x="128" y={y + 9} fill={OPAL}>next</text>
+    <text x="128" y={y + 9} fill={OPAL}>{next}</text>
   </g>
 );
 
@@ -67,11 +67,11 @@ export function SpineFigure({ active } = {}) {
   );
 }
 
-/* The protein model, as configured in model.py: trained end to end; scoring its attention is what comes next */
+/* The protein model, as configured in model.py: trained end to end; scoring its attention was left out of v1 */
 export function ProteinFigure() {
   return (
     <svg className="fig" viewBox="0 0 440 520" role="img" aria-labelledby="fig-protein-t">
-      <title id="fig-protein-t">The protein model. A sequence becomes 512 token IDs, then embeddings of size 64 with learned positions. Four encoder blocks follow, each with layer norm, attention with 4 heads of 16, and a 64 to 256 to 64 feed-forward. A linear layer then guesses the hidden amino acid. Comparing the attention maps with real 3D contacts comes next.</title>
+      <title id="fig-protein-t">The protein model. A sequence becomes 512 token IDs, then embeddings of size 64 with learned positions. Four encoder blocks follow, each with layer norm, attention with 4 heads of 16, and a 64 to 256 to 64 feed-forward. A linear layer then guesses the hidden amino acid. Comparing the attention maps with real 3D contacts was not tested.</title>
       <Defs />
       <Box x={110} y={14} w={220} h={36} label="MKTAYIAK…" r={18} />
       <Arrow d="M220 50 V72" />
@@ -93,7 +93,26 @@ export function ProteinFigure() {
       <Arrow d="M324 304 C 396 304, 410 340, 410 396" next />
       <text x={432} y={420} fill={OPAL} fontSize="11.5" textAnchor="end">contacts</text>
       <text x={432} y={435} fill={OPAL} fontSize="11.5" textAnchor="end">in real 3D</text>
-      <Legend y={490} />
+      <Legend next="not tested" y={490} />
+    </svg>
+  );
+}
+
+/* IC Manage: how a change travels from the app to the database, and how the club's website reads it back */
+export function ICFigure() {
+  return (
+    <svg className="fig" viewBox="0 0 440 384" role="img" aria-labelledby="fig-ic-t">
+      <title id="fig-ic-t">How IC Manage fits together. The app, used by members and admins, sends every change to ic-api, a FastAPI server that checks login and role. Approving a request runs as one transaction in the Supabase Postgres database. The club's public website reads the same database and cannot change it.</title>
+      <Defs />
+      <Box x={90} y={16} w={260} label="IC Manage" tag="React app · members and admins" />
+      <Arrow d="M220 60 V94" />
+      <Box x={90} y={96} w={260} label="ic-api" tag="FastAPI · checks login and role" />
+      <Arrow d="M220 140 V174" />
+      <Box x={90} y={176} w={260} label="approve" tag="one transaction · checks stock" />
+      <Arrow d="M220 220 V254" />
+      <Box x={90} y={256} w={260} label="Supabase" tag="Postgres · stock, members, events" />
+      <Arrow d="M220 300 V334" />
+      <Box x={90} y={336} w={260} label="public website" tag="reads only" />
     </svg>
   );
 }
@@ -107,6 +126,13 @@ export const SPINE_FLOW = [
   { id: 'csv', label: 'validated-invoices.csv', tag: 'one row per verdict' },
   { id: 'next', label: 'sums in Python', tag: 'next · not the model', next: true },
 ];
+export const IC_FLOW = [
+  { id: 'app', label: 'IC Manage', tag: 'React app · members and admins' },
+  { id: 'api', label: 'ic-api', tag: 'FastAPI · checks login and role' },
+  { id: 'fn', label: 'approve', tag: 'one transaction · checks stock' },
+  { id: 'db', label: 'Supabase', tag: 'Postgres · stock, members, events' },
+  { id: 'web', label: 'public website', tag: 'reads only' },
+];
 export const PROTEIN_FLOW = [
   { id: 'in', label: 'MKTAYIAK…', tag: 'a protein sequence' },
   { id: 'enc', label: 'encode', tag: '→ 512 token IDs' },
@@ -114,7 +140,7 @@ export const PROTEIN_FLOW = [
   { id: 'blk', label: 'encoder block', tag: 'layer norm · attention 4 × 16 · feed-forward 64→256→64' },
   { id: 'x4', label: '× 4 blocks', tag: 'the same block, stacked' },
   { id: 'out', label: 'linear 64 → 23', tag: 'guess the hidden amino acid' },
-  { id: 'cmp', label: 'contacts in real 3D', tag: 'next · do the attention maps find them?', next: true },
+  { id: 'cmp', label: 'contacts in real 3D', tag: 'not tested · do the attention maps find them?', next: true },
 ];
 export function FlowList({ items, active, label }) {
   return (
