@@ -31,7 +31,7 @@ Every push to `main` builds the site and deploys it to GitHub Pages (`.github/wo
 ## Configuration
 
 - `SITE_URL` in `.env.production` sets the canonical link, `og:url`, `robots.txt` and `sitemap.xml`.
-- Drop a `public/resume.pdf` in and the résumé link appears in Contact.
+- `public/resume.pdf` (one page) and `public/resume-full.pdf` are linked in Contact. Replace the files to update them.
 - In `hall.js`: `TIERS` (particle counts, resolution), `KN` (the two knots), `BAKE` (bake camera),
   `applyCamera` (scroll path and entrance). `window.__forceTier = 2` before load forces full quality.
 

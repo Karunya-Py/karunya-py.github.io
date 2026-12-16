@@ -79,7 +79,8 @@ export default function Contact() {
           {LINKS.map(([k, href]) => (
             <li key={k}><a className="btn-s" href={href} target="_blank" rel="noopener noreferrer">{k} <span aria-hidden="true">↗</span></a></li>
           ))}
-          {HAS_RESUME && <li><a className="btn-s" href="resume.pdf" target="_blank" rel="noopener">Résumé (PDF) <span aria-hidden="true">↗</span></a></li>}
+          {HAS_RESUME && <li><a className="btn-s" href="resume.pdf" target="_blank" rel="noopener">Résumé, one page <span aria-hidden="true">↗</span></a></li>}
+          {HAS_RESUME && <li><a className="btn-s" href="resume-full.pdf" target="_blank" rel="noopener">Full résumé <span aria-hidden="true">↗</span></a></li>}
         </ul>
 
         {/* what people usually come with: one row, same left edge as everything above */}

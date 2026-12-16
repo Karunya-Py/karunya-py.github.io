@@ -39,6 +39,8 @@ export default function CommandPalette() {
       try { await navigator.clipboard.writeText(EMAIL); setNote('Email address copied'); } catch { setNote(EMAIL); }
     } },
     { g: 'Do', k: () => (isStill() ? 'Turn motion on' : 'Turn motion off'), run: () => setStill(!isStill()) },
+    { g: 'Open', k: 'Résumé, one page', run: () => window.open('resume.pdf', '_blank', 'noopener') },
+    { g: 'Open', k: 'Full résumé', run: () => window.open('resume-full.pdf', '_blank', 'noopener') },
     { g: 'Open', k: 'GitHub', hint: 'Karunya-Py', run: () => window.open('https://github.com/Karunya-Py', '_blank', 'noopener') },
     { g: 'Open', k: 'LinkedIn', run: () => window.open('https://www.linkedin.com/in/karunya-muddana/', '_blank', 'noopener') },
     { g: 'Open', k: 'YouTube channel', run: () => window.open('https://www.youtube.com/@KarunyaMuddana', '_blank', 'noopener') },
