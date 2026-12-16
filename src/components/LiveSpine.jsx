@@ -109,7 +109,7 @@ export default function LiveSpine({ open, onClose }) {
           <button type="button" className="live-x" onClick={onClose} aria-label="Close">×</button>
         </header>
 
-        <div className="live-body" ref={list} aria-live="polite">
+        <div className="live-body" data-lenis-prevent ref={list} aria-live="polite">
           {rows.length === 0 && (
             <div className="live-intro">
               <p>This is the invoice agent from Spine, running in your browser. A port of Spine’s loop walks the same graph, and a small Qwen model runs on your own GPU. Nothing you type leaves this page.</p>
