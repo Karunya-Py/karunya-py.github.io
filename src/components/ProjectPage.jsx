@@ -97,8 +97,10 @@ export default function ProjectPage() {
   const p = PAGES[id];
   const act = ev => { close(); setTimeout(() => dispatchEvent(new Event(ev)), 200); };
 
+  /* data-lenis-prevent: while this is open the page's smooth scroll is stopped, and a stopped Lenis cancels
+     every wheel and touch move it sees, including the ones meant for this page */
   return (
-    <div className="pp" ref={box} role="dialog" aria-modal="true" aria-labelledby="pp-h">
+    <div className="pp" ref={box} data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="pp-h">
       <div className="pp-bar">
         <button type="button" className="pp-back" onClick={close}><span aria-hidden="true">←</span> Back to the site</button>
         <a className="btn-s" href={p.code} target="_blank" rel="noopener noreferrer">Code on GitHub <span aria-hidden="true">↗</span></a>

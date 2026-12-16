@@ -89,7 +89,7 @@ export default function CommandPalette() {
         <input ref={input} className="cmdk-in" value={q} onChange={e => setQ(e.target.value)} onKeyDown={onKey}
           placeholder="Jump to a section, copy the email…" role="combobox" aria-expanded="true" aria-controls="cmdk-list"
           aria-activedescendant={list[sel] ? `cmdk-${sel}` : undefined} aria-autocomplete="list" spellCheck={false} autoComplete="off" />
-        <ul className="cmdk-list" id="cmdk-list" role="listbox" aria-label="Commands">
+        <ul className="cmdk-list" data-lenis-prevent id="cmdk-list" role="listbox" aria-label="Commands">
           {list.length === 0 && <li className="cmdk-empty" role="presentation">Nothing matches “{q}”</li>}
           {list.map((c, i) => {
             const head = c.g !== lastG ? (lastG = c.g) : null;
