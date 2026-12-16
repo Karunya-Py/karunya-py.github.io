@@ -33,6 +33,7 @@ export default function CommandPalette() {
     { g: 'Do', k: 'Run Spine live in your browser', run: () => dispatchEvent(new Event('spine-live')) },
     { g: 'Do', k: 'Replay a real Spine run', run: () => { go('spine'); setTimeout(() => dispatchEvent(new Event('spine-replay')), 900); } },
     { g: 'Read', k: 'Spine, the full write-up', run: () => openProject('spine') },
+    { g: 'Read', k: 'IC Manage, the full write-up', run: () => openProject('ic-manage') },
     { g: 'Read', k: 'The protein model, the full write-up', run: () => openProject('protein') },
     { g: 'Do', k: 'Copy email address', hint: EMAIL, keep: true, run: async () => {
       try { await navigator.clipboard.writeText(EMAIL); setNote('Email address copied'); } catch { setNote(EMAIL); }

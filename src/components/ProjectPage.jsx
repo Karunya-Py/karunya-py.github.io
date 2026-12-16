@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLenis } from 'lenis/react';
-import { ProteinFigure } from './Figures.jsx';
+import { ProteinFigure, ICFigure } from './Figures.jsx';
 import ProteinCurves from './ProteinCurves.jsx';
 
-/* A long-form write-up per project, opened at #/spine or #/protein (so it has its own address, works with the
-   back button and can be shared). Everything here comes from the projects' own READMEs. */
+/* A long-form write-up per project, opened at #/spine, #/ic-manage or #/protein (so it has its own address, works with the
+   back button and can be shared). Everything here comes from the projects' own READMEs and code. */
 
 const SPINE = {
   id: 'spine', kicker: 'Agent framework · v1.0 · December 2026', title: 'Spine',
@@ -29,32 +29,52 @@ const SPINE = {
   ],
 };
 
+const IC = {
+  id: 'ic-manage', kicker: 'Club software · in use · December 2026', title: 'IC Manage',
+  lead: 'The management system of Innovation Center, the build club at GITAM Hyderabad. Members borrow parts and keep their own profile up to date. Admins look after the inventory, members, events and projects, and what they change shows up on the club’s website.',
+  facts: [['Status', 'In use by the club'], ['Built in', '2 to 3 days'], ['My part', 'Architecture, design and decisions. I used AI for this project.'], ['Code', 'Private, since it belongs to the club']],
+  sections: [
+    { h: 'How it fits together', body: ['There are two apps and one database. The management app sends every change to a small server, and only the server holds the key that can write. The club’s public website reads the same database and can’t change anything, so a problem on the website can’t damage the records.'],
+      figure: 'ic' },
+    { h: 'Borrowing a part', body: ['A request ties together a person, a part and, if there is one, a project. So the club can always answer who has what, and what for.'],
+      steps: ['A member asks for a part and says why. Asking for more than there is gets refused straight away.', 'An admin approves it, rejects it, or lends it with a date to bring it back.', 'When it is returned, the stock goes back up.'] },
+    { h: 'The hard part: the last one on the shelf', body: ['Say one motor is left and two admins approve two requests at the same moment. If the server reads the stock, checks it and then writes it, both can see a 1, and the club has promised a motor it doesn’t have.', 'So the check and the change are a single step inside the database: take the part only if there is enough left, otherwise refuse. The request changes status in the same transaction, so the stock and the request can’t disagree.'] },
+    { h: 'Who can do what', body: ['There is no public sign-up. An admin adds a person, and they get an email to set a password. The server reads the role from the database on every request.'],
+      table: { head: ['Action', 'Member', 'Admin'], rows: [['Edit a profile', 'Own only', 'Any'], ['Ask for a part', 'Yes', 'Yes'], ['Return a loan', 'Own only', 'Any'], ['Approve a request', 'No', 'Yes'], ['Change stock, events or projects', 'No', 'Yes']] } },
+    { h: 'What I left out', list: ['Refresh token rotation. For a club this size it adds work and solves nothing.', 'Logins on the public website. It only ever reads.', 'Full-size photos. Storage is 1 GB, so every upload is shrunk to 150 KB or less, and its location data is removed.'] },
+    { h: 'What I’d do next', list: ['Record when a part came back, so late returns are easy to find.', 'Remove the old columns that repeat what the new tables already say.', 'Store every time with its time zone.'] },
+  ],
+};
+
 const PROTEIN = {
-  id: 'protein', kicker: 'Research · in progress', title: 'A protein language model',
-  lead: 'A transformer encoder built from scratch in NumPy, trained on protein sequences, to see whether its attention can pick up which amino acids touch each other in 3D, using nothing but the sequence.',
-  facts: [['Status', 'Trained; contacts next'], ['Size', 'About 235,000 weights'], ['Trained on', '5,962 proteins, 48 minutes on my laptop'], ['Biology', 'Learning it from zero']],
+  id: 'protein', kicker: 'Research · v1 finished · December 2026', title: 'A protein language model',
+  lead: 'A transformer encoder built from scratch in NumPy, trained on protein sequences. Hide some of the amino acids and it guesses what they were. Every backward pass was derived by hand, then checked against PyTorch.',
+  facts: [['Status', 'v1 finished; contacts not tested'], ['Size', 'About 235,000 weights'], ['Trained on', '5,962 proteins, 48 minutes on my laptop'], ['Biology', 'Learning it from zero']],
   code: 'https://github.com/Karunya-Py/protein-transformer-from-scratch',
   sections: [
     { h: 'Why proteins', body: ['We know the sequence of millions of proteins, but not what most of them look like in 3D, and a protein’s shape largely decides what it does. Finding shapes by experiment (X-ray crystallography, cryo-EM, NMR) is slow and expensive, which is why predicting structure from sequence matters so much.', 'Small changes matter: in the HBB gene, one DNA letter turns glutamate into valine in haemoglobin, and that single swap causes sickle cell disease.'] },
-    { h: 'The question', body: ['To get good at filling in blanks, a model has to learn which positions depend on each other, and in a protein the positions that depend on each other most are usually the ones touching in 3D.', 'So: do the attention maps of a small transformer, trained only on sequences, recover real 3D contacts? And how does that compare with the classical method, which lines up the same protein from many species and looks for positions that mutate together?'],
+    { h: 'The question that started it', body: ['To get good at filling in blanks, a model has to learn which positions depend on each other, and in a protein the positions that depend on each other most are usually the ones touching in 3D.', 'So: do the attention maps of a small transformer, trained only on sequences, recover real 3D contacts? And how does that compare with the classical method, which lines up the same protein from many species and looks for positions that mutate together?', 'v1 does not answer this. The plan was to compare three methods.'],
       table: { head: ['Method', 'What it is'], rows: [['Evolution statistics (DCA)', 'Classical, no neural network'], ['My small transformer', 'Trained on the Ras superfamily only'], ['ESM-2 (35M)', 'A large model trained on millions of proteins']] },
-      after: ['All three will be scored against 2FN4, a crystal structure of a Ras protein from the PDB. Ras proteins are switches inside cells that help control growth and division.'] },
+      after: ['All three would be scored against 2FN4, a crystal structure of a Ras protein from the PDB. Ras proteins are switches inside cells that help control growth and division.'] },
     { h: 'How the model works', body: ['Only the encoder half of the original transformer: nothing needs generating, and the encoder lets every position look at every other in both directions, which matters for contacts. It is trained as a masked language model: hide some amino acids and guess them from the rest.'],
       figure: true,
       table: { head: ['', ''], rows: [['Architecture', 'Transformer encoder, pre-norm'], ['Vocabulary', '23 tokens: 20 amino acids, [PAD], [MASK], [UNK]'], ['Max length', '512'], ['Vector size', '64'], ['Heads', '4, of 16 each'], ['Feed-forward', '64 → 256 → 64, GELU'], ['Blocks', '4']] } },
     { h: 'The first run was memorising', body: ['I trained first on one Pfam family, PF00071. It reached 20.8% on unseen proteins, but 38.3% on the ones it was training on. The data was the problem: 93% of those proteins had a near-copy in the dataset, so remembering them paid off more than learning general patterns.', 'So I rebuilt the dataset from seven subfamilies of the Ras superfamily and dropped any protein too similar to one already kept. That left 6,480: 5,962 to train on and 518 to test on. The second run learned more slowly, but its two lines stay together.'],
       curves: true,
       after: ['Both runs got about 21% on their own unseen proteins. On 464 proteins that neither had trained on, or on anything similar, the first got 12.6% and the second 21.2%. That test favours the second model, which trained on all seven subfamilies and for longer.'] },
+    { h: 'Checked against PyTorch', body: ['I built the same model in PyTorch, loaded my weights into it and gave both the same protein. The outputs, the attention maps and every gradient agree to within 0.000004, which is rounding. So the backward pass I derived by hand is right.', 'Then I trained the PyTorch one from the start, with the same settings. It got 22.8 right out of 100, against 20.9 for mine. One run of each isn’t enough to call that a real difference.'] },
     { h: 'Against ESM-2', body: ['The model plays fill in the blank: 15% of the letters in a protein are hidden and it has to guess them. I gave ESM-2, Meta’s protein language model, the same 518 proteins with the same letters hidden. Right is how many it guessed out of 100; the first row always guesses the most common letters.'],
-      table: { num: true, head: ['Model', 'Weights', 'Loss', 'Right'], rows: [['Common letters', '–', '2.90', '9.5'], ['This model', '235K', '2.55', '20.9'], ['ESM-2 8M', '7.5M', '2.29', '29.5'], ['ESM-2 35M', '33.5M', '2.04', '36.7']] },
+      table: { num: true, head: ['Model', 'Weights', 'Loss', 'Right'], rows: [['Common letters', '–', '2.90', '9.5'], ['This model', '235K', '2.55', '20.9'], ['Same, in PyTorch', '235K', '2.50', '22.8'], ['ESM-2 8M', '7.5M', '2.29', '29.5'], ['ESM-2 35M', '33.5M', '2.04', '36.7']] },
       after: ['ESM-2 is clearly better. The smaller one is also 32 times bigger than mine, and it was trained on tens of millions of proteins.'] },
-    { h: 'What I don’t know yet', list: ['Whether the attention finds contacts. This is the actual question, and I haven’t tested it yet.', 'What kind of patterns it learned. It could be mostly using the letters right next to the hidden one.', 'How many of the 518 test proteins ESM-2 had already seen in training. Probably some.', 'Anything about other proteins. It only knows the Ras superfamily.'] },
-    { h: 'Done so far', checks: [[true, 'The encoder in NumPy: embeddings, four-head attention, layer norm, feed-forward, four blocks'], [true, 'The backward pass by hand for every layer, checked against finite differences'], [true, 'A training loop with Adam written by hand, checked against PyTorch’s'], [true, 'Training on a GPU, through CuPy'], [true, 'A dataset without near-copies, and a second training run'], [true, 'Comparison with ESM-2 8M and 35M'], [false, 'The same architecture in PyTorch, with the same settings'], [false, 'A baseline that guesses from neighbouring letters, and DCA'], [false, 'Scoring the attention maps against real 3D contacts']] },
+    { h: 'What I don’t know', list: ['Whether the attention finds contacts. I didn’t test it.', 'What kind of patterns it learned. It could be mostly using the letters right next to the hidden one.', 'How many of the 518 test proteins ESM-2 had already seen in training. Probably some.', 'Anything about other proteins. It only knows the Ras superfamily.'] },
+    { h: 'What is in v1', checks: [[true, 'The encoder in NumPy: embeddings, four-head attention, layer norm, feed-forward, four blocks'], [true, 'The backward pass by hand for every layer, checked against finite differences'], [true, 'A training loop with Adam written by hand, checked against PyTorch’s'], [true, 'Training on a GPU, through CuPy'], [true, 'A dataset without near-copies, and a second training run'], [true, 'Comparison with ESM-2 8M and 35M'], [true, 'The same architecture in PyTorch, with the same settings'], [false, 'A baseline that guesses from neighbouring letters, and DCA'], [false, 'Scoring the attention maps against real 3D contacts']] },
+    { h: 'Why it stops here', body: ['Finding contacts in the attention maps is a different project. It means learning how contacts are measured from a crystal structure, how to line a structure up with my sequences, and how contact prediction is scored. Done badly, it makes a plot that looks fine and says nothing.', 'So I stopped at the part I can defend.'] },
     { h: 'References', list: ['Vaswani et al. (2017). Attention Is All You Need.', 'Rao et al. (2020). Transformer protein language models are unsupervised structure learners.', 'Lin et al. (2023). Evolutionary-scale prediction of atomic-level protein structure with a language model (ESM-2, ESMFold).', 'Jumper et al. (2021). Highly accurate protein structure prediction with AlphaFold.'] },
   ],
 };
-const PAGES = { spine: SPINE, protein: PROTEIN };
-const fromHash = () => { const m = /^#\/(spine|protein)$/.exec(location.hash); return m ? m[1] : null; };
+const PAGES = { spine: SPINE, 'ic-manage': IC, protein: PROTEIN };
+const ORDER = Object.keys(PAGES);
+const fromHash = () => { const m = /^#\/(spine|ic-manage|protein)$/.exec(location.hash); return m ? m[1] : null; };
 
 export function openProject(id) { location.hash = `#/${id}`; }
 
@@ -95,6 +115,7 @@ export default function ProjectPage() {
   };
   if (!id) return null;
   const p = PAGES[id];
+  const after = ORDER[(ORDER.indexOf(id) + 1) % ORDER.length];
   const act = ev => { close(); setTimeout(() => dispatchEvent(new Event(ev)), 200); };
 
   /* data-lenis-prevent: while this is open the page's smooth scroll is stopped, and a stopped Lenis cancels
@@ -103,9 +124,9 @@ export default function ProjectPage() {
     <div className="pp" ref={box} data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="pp-h">
       <div className="pp-bar">
         <button type="button" className="pp-back" onClick={close}><span aria-hidden="true">←</span> Back to the site</button>
-        <a className="btn-s" href={p.code} target="_blank" rel="noopener noreferrer">Code on GitHub <span aria-hidden="true">↗</span></a>
+        {p.code && <a className="btn-s" href={p.code} target="_blank" rel="noopener noreferrer">Code on GitHub <span aria-hidden="true">↗</span></a>}
       </div>
-      <article className={`pp-in${id === 'protein' ? ' is-exploring' : ''}`}>
+      <article className="pp-in">
         <p className="pp-kicker">{p.kicker}</p>
         <h1 id="pp-h" tabIndex={-1}>{p.title}</h1>
         <p className="pp-lead">{p.lead}</p>
@@ -116,7 +137,7 @@ export default function ProjectPage() {
             {s.body?.map((t, i) => <p key={i}>{t}</p>)}
             {s.steps && <ol className="pp-steps">{s.steps.map(t => <li key={t}>{t}</li>)}</ol>}
             {s.img && <figure className="pp-fig"><img src={s.img[0]} alt={s.img[1]} loading="lazy" /></figure>}
-            {s.figure && <figure className="pp-fig pp-fig-svg"><ProteinFigure /></figure>}
+            {s.figure && <figure className="pp-fig pp-fig-svg">{s.figure === 'ic' ? <ICFigure /> : <ProteinFigure />}</figure>}
             {s.table && (
               <div className={`pp-table${s.table.num ? ' is-num' : ''}`}><table>
                 {s.table.head.some(Boolean) && <thead><tr>{s.table.head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>}
@@ -132,12 +153,12 @@ export default function ProjectPage() {
               </div>
             )}
             {s.list && <ul className="pp-list">{s.list.map(t => <li key={t}>{t}</li>)}</ul>}
-            {s.checks && <ul className="pp-checks">{s.checks.map(([d, t]) => <li key={t} className={d ? 'done' : 'next'}><span aria-hidden="true">{d ? '✓' : '○'}</span>{t}<span className="sr">{d ? ' (done)' : ' (next)'}</span></li>)}</ul>}
+            {s.checks && <ul className="pp-checks">{s.checks.map(([d, t]) => <li key={t} className={d ? 'done' : 'next'}><span aria-hidden="true">{d ? '✓' : '○'}</span>{t}<span className="sr">{d ? ' (done)' : ' (not done)'}</span></li>)}</ul>}
           </section>
         ))}
         <footer className="pp-foot">
           <button type="button" className="pp-back" onClick={close}><span aria-hidden="true">←</span> Back to the site</button>
-          <button type="button" className="btn-s" onClick={() => openProject(id === 'spine' ? 'protein' : 'spine')}>Next: {PAGES[id === 'spine' ? 'protein' : 'spine'].title} <span aria-hidden="true">→</span></button>
+          <button type="button" className="btn-s" onClick={() => openProject(after)}>Next: {PAGES[after].title} <span aria-hidden="true">→</span></button>
         </footer>
       </article>
     </div>

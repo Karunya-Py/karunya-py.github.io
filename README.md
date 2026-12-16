@@ -18,8 +18,8 @@ Every push to `main` builds the site and deploys it to GitHub Pages (`.github/wo
 - **Loader** (`src/components/Loader.jsx`): a counter and a window that tracks real loading progress, then grows to
   the edges of the screen.
 - **About** (`src/components/About.jsx`, `src/swarm/swarm.js`): tiles built on screen by four agent cursors.
-- **Projects** (`src/components/Projects.jsx`, `ProjectPage.jsx`): Spine and the protein model, each with a full
-  write-up at `#/spine` and `#/protein`.
+- **Projects** (`src/components/Projects.jsx`, `ProjectPage.jsx`): Spine, IC Manage and the protein model, each
+  with a full write-up at `#/spine`, `#/ic-manage` and `#/protein`.
 - **Open source** (`src/components/OpenSource.jsx`): fixes merged into other projects, and the ones in review.
 - **Spine in the browser** (`src/spine-js/`, `src/components/LiveSpine.jsx`): a JavaScript port of the Spine invoice
   agent. The model runs on your GPU through [WebLLM](https://github.com/mlc-ai/web-llm) (WebGPU), in a worker, and

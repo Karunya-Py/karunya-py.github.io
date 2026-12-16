@@ -1,15 +1,15 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { deferred } from '../lazy.js';
-import { ProteinFigure, FlowList, PROTEIN_FLOW } from './Figures.jsx';
+import { ProteinFigure, ICFigure, FlowList, PROTEIN_FLOW, IC_FLOW } from './Figures.jsx';
 import SpineRun from './SpineRun.jsx';
 import { openProject } from './ProjectPage.jsx';
 const Folder = deferred(() => import('./bits/Folder.jsx'));
 
-/* Two projects. Each one gets three things:
+/* Three projects. Each one gets three things:
    - a glass folder (React Bits' Folder) holding its milestones, which opens the first time it comes into view
-   - what it is, in two lines, with a link to the code
+   - what it is, in two lines, with a link to the code where it is public
    - a short case study beside a figure drawn from the project itself
-   Colour follows the hero's idea: white for what is built (Spine is shipped), opal for what is still being explored. */
+   Colour follows the hero's idea: white for what is built, opal for what is still being explored. */
 
 const PROJECTS = [
   {
@@ -40,30 +40,56 @@ const PROJECTS = [
     },
   },
   {
-    id: 'protein', tab: 'protein-lm', color: '#bab3ec', done: false,
-    kicker: 'Research', status: 'In progress',
+    id: 'ic-manage', tab: 'ic-manage', color: '#d4d4d0', done: true,
+    kicker: 'Club software', status: 'In use',
+    title: 'IC Manage',
+    lead: 'The system Innovation Center, the build club at GITAM Hyderabad, uses to run its inventory, members, events and projects. Members ask for parts, admins approve them, and the stock keeps itself right.',
+    chips: ['FastAPI', 'Supabase', 'Postgres', 'React'],
+    papers: [
+      { title: 'Part 1 · Schema', description: 'Requests tied to people, parts and projects' },
+      { title: 'Part 2 · Server', description: 'Every change checked for login and role' },
+      { title: 'Part 3 · App', description: 'One place for members and admins' },
+      { title: 'Now · In use', description: 'The club has moved over to it' },
+    ],
+    figure: 'ic',
+    caseStudy: [
+      ['Why', 'The club’s old app came from a template, and most of it went unused. I rebuilt it around what people do: borrow a part, bring it back, keep their own profile up to date.'],
+      ['How', 'The app never touches the tables itself. Every change goes through one small server, which checks who is signed in and what they are allowed to do.'],
+      ['Hard part', 'Two admins approving the last part at the same moment. An approval is one database transaction that only goes through if there is enough stock left.'],
+      ['My part', 'The architecture, the design and the decisions. I used AI for this project.'],
+      ['Next', 'Recording when a part actually came back, not only when it was due.'],
+    ],
+    table: {
+      caption: 'Who can do what',
+      head: ['Action', 'Member', 'Admin'],
+      rows: [['Ask for a part', 'Yes', 'Yes'], ['Return a loan', 'Own only', 'Any'], ['Approve a request', 'No', 'Yes'], ['Change stock', 'No', 'Yes']],
+    },
+  },
+  {
+    id: 'protein', tab: 'protein-lm', color: '#e9e8e4', done: true,
+    kicker: 'Research', status: 'v1 finished',
     title: 'A protein language model',
-    lead: 'A transformer trained on protein sequences, to find out whether its attention learns which amino acids touch when the protein folds.',
-    chips: ['NumPy', 'CuPy', 'Transformers', 'Bioinformatics'],
+    lead: 'A transformer written from scratch, forward and backward, and trained on protein sequences. Hide some of the amino acids and it guesses what they were.',
+    chips: ['NumPy', 'CuPy', 'PyTorch', 'Bioinformatics'],
     link: { href: 'https://github.com/Karunya-Py/protein-transformer-from-scratch', label: 'Read the code' },
     papers: [
       { title: 'Done · By hand', description: 'Forward and backward pass' },
       { title: 'Done · Trained', description: 'On 5,962 Ras proteins' },
       { title: 'Done · Compared', description: 'ESM-2, on the same test' },
-      { title: 'Next · Contacts', description: 'Attention against real 3D' },
+      { title: 'Done · Checked', description: 'Same answers as PyTorch' },
     ],
     figure: 'protein',
     caseStudy: [
       ['Why', 'We know millions of protein sequences but not what most of them look like in 3D, and a protein’s shape largely decides what it does.'],
-      ['How', 'A small encoder in NumPy, no ML libraries, trained to guess hidden amino acids. Its attention maps will then be scored against real 3D contacts.'],
+      ['How', 'A small encoder in NumPy, no ML libraries, trained to guess hidden amino acids. Then the same model in PyTorch, to check mine: outputs and gradients agree to within 0.000004.'],
       ['Hard part', 'The first run looked good, but it was memorising: 93% of its proteins had a near-copy in the data. I rebuilt the dataset without them and trained again.'],
       ['Result', 'On 518 proteins it never saw, it guesses 20.9 hidden letters out of 100. Always guessing the most common ones gets 9.5. ESM-2, at least 32 times bigger, gets 29.5 to 36.7.'],
-      ['Next', 'The actual question, still untested: whether its attention finds real 3D contacts, against evolution statistics (DCA) and ESM-2.'],
+      ['Left out', 'The question that started it: does its attention find real 3D contacts? I didn’t test that. Doing it properly is a project of its own, so v1 stops at what I can defend.'],
     ],
     table: {
       caption: 'Hidden letters guessed right, out of 100',
       head: ['Model', 'Weights', 'Right'],
-      rows: [['Common letters', '–', '9.5'], ['This model', '235K', '20.9'], ['ESM-2 8M', '7.5M', '29.5'], ['ESM-2 35M', '33.5M', '36.7']],
+      rows: [['Common letters', '–', '9.5'], ['This model', '235K', '20.9'], ['Same, in PyTorch', '235K', '22.8'], ['ESM-2 8M', '7.5M', '29.5'], ['ESM-2 35M', '33.5M', '36.7']],
     },
   },
 ];
@@ -142,6 +168,7 @@ function Project({ p, i }) {
 
       <figure className="pj-fig">
         {p.figure === 'spine' ? <SpineRun narrow={narrow} />
+          : p.figure === 'ic' ? (narrow ? <FlowList items={IC_FLOW} label="How IC Manage fits together" /> : <ICFigure />)
           : narrow ? <FlowList items={PROTEIN_FLOW} label="The protein model" /> : <ProteinFigure />}
         {p.table && (
           <table className="pj-table">
@@ -163,9 +190,7 @@ export default function Projects() {
     <section className="projects" id="projects" aria-labelledby="projects-h">
       <div className="pj-in">
         <p className="lbl pj-lbl">Projects</p>
-        <h2 id="projects-h" data-cursor="lens">Two things, built from scratch</h2>
-        {/* the hero's idea as a key: white (logic) is shipped, opal (imagination) is still being explored */}
-        <p className="pj-key"><span><i aria-hidden="true" />Shipped</span><span className="o"><i aria-hidden="true" />In progress</span></p>
+        <h2 id="projects-h" data-cursor="lens">Three things I built</h2>
         <div className="pj-list">{PROJECTS.map((p, i) => <Project key={p.id} p={p} i={i} />)}</div>
       </div>
     </section>
