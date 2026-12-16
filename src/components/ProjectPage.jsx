@@ -34,6 +34,7 @@ const IC = {
   lead: 'The management system of Innovation Center, the build club at GITAM Hyderabad. Members borrow parts and keep their own profile up to date. Admins look after the inventory, members, events and projects, and what they change shows up on the club’s website.',
   facts: [['Status', 'In use by the club'], ['Built in', '2 to 3 days'], ['My part', 'Architecture, design and decisions. I used AI for this project.'], ['Code', 'Private, since it belongs to the club']],
   sections: [
+    { h: 'Why', body: ['The club’s old app came from a template, and most of it went unused. I rebuilt it around what people do: borrow a part, bring it back, keep their own profile up to date.'] },
     { h: 'How it fits together', body: ['There are two apps and one database. The management app sends every change to a small server, and only the server holds the key that can write. The club’s public website reads the same database and can’t change anything, so a problem on the website can’t damage the records.'],
       figure: 'ic' },
     { h: 'Borrowing a part', body: ['A request ties together a person, a part and, if there is one, a project. So the club can always answer who has what, and what for.'],

@@ -126,22 +126,6 @@ export const SPINE_FLOW = [
   { id: 'csv', label: 'validated-invoices.csv', tag: 'one row per verdict' },
   { id: 'next', label: 'sums in Python', tag: 'next · not the model', next: true },
 ];
-export const IC_FLOW = [
-  { id: 'app', label: 'IC Manage', tag: 'React app · members and admins' },
-  { id: 'api', label: 'ic-api', tag: 'FastAPI · checks login and role' },
-  { id: 'fn', label: 'approve', tag: 'one transaction · checks stock' },
-  { id: 'db', label: 'Supabase', tag: 'Postgres · stock, members, events' },
-  { id: 'web', label: 'public website', tag: 'reads only' },
-];
-export const PROTEIN_FLOW = [
-  { id: 'in', label: 'MKTAYIAK…', tag: 'a protein sequence' },
-  { id: 'enc', label: 'encode', tag: '→ 512 token IDs' },
-  { id: 'emb', label: 'embedding + position', tag: '23 × 64 and 512 × 64' },
-  { id: 'blk', label: 'encoder block', tag: 'layer norm · attention 4 × 16 · feed-forward 64→256→64' },
-  { id: 'x4', label: '× 4 blocks', tag: 'the same block, stacked' },
-  { id: 'out', label: 'linear 64 → 23', tag: 'guess the hidden amino acid' },
-  { id: 'cmp', label: 'contacts in real 3D', tag: 'not tested · do the attention maps find them?', next: true },
-];
 export function FlowList({ items, active, label }) {
   return (
     <ol className="flow" aria-label={label}>

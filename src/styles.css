@@ -696,3 +696,8 @@ html.page-open{overflow:hidden}
 /* ── the menu's seventh pill: centred on its own row, and all seven fit on short phones ─────────────── */
 .bubble-menu-items .pill-list .pill-col:nth-child(7):last-child{margin-left:calc(100% / 3)}
 @media (max-width:899px) and (max-height:820px){.bubble-menu-items.fixed{padding-top:96px}.bubble-menu-items.fixed .pill-list{row-gap:8px}.bubble-menu-items.fixed .pill-link{min-height:60px;--pill-min-h:60px}}
+/* the projects after the flagship: the folder and the text, a little lower; the figures live in the write-up */
+.pj-lite{grid-template-areas:"stage text"}
+.pj-lite.pj-flip{grid-template-areas:"text stage"}
+.pj-lite .pj-stage{min-height:clamp(380px,36vw,480px)}
+@media (max-width:900px){.pj-lite,.pj-lite.pj-flip{grid-template-areas:"stage" "text"}}
