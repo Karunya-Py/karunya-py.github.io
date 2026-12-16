@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLenis } from 'lenis/react';
 import { ProteinFigure } from './Figures.jsx';
+import ProteinCurves from './ProteinCurves.jsx';
 
 /* A long-form write-up per project, opened at #/spine or #/protein (so it has its own address, works with the
    back button and can be shared). Everything here comes from the projects' own READMEs. */
@@ -31,17 +32,24 @@ const SPINE = {
 const PROTEIN = {
   id: 'protein', kicker: 'Research · in progress', title: 'A protein language model',
   lead: 'A transformer encoder built from scratch in NumPy, trained on protein sequences, to see whether its attention can pick up which amino acids touch each other in 3D, using nothing but the sequence.',
-  facts: [['Status', 'Forward pass done'], ['Built with', 'NumPy, then PyTorch'], ['Compared with', 'DCA and ESM-2 (35M)'], ['Biology', 'Learning it from zero']],
+  facts: [['Status', 'Trained; contacts next'], ['Size', 'About 235,000 weights'], ['Trained on', '5,962 proteins, 48 minutes on my laptop'], ['Biology', 'Learning it from zero']],
   code: 'https://github.com/Karunya-Py/protein-transformer-from-scratch',
   sections: [
     { h: 'Why proteins', body: ['We know the sequence of millions of proteins, but not what most of them look like in 3D, and a protein’s shape largely decides what it does. Finding shapes by experiment (X-ray crystallography, cryo-EM, NMR) is slow and expensive, which is why predicting structure from sequence matters so much.', 'Small changes matter: in the HBB gene, one DNA letter turns glutamate into valine in haemoglobin, and that single swap causes sickle cell disease.'] },
     { h: 'The question', body: ['To get good at filling in blanks, a model has to learn which positions depend on each other, and in a protein the positions that depend on each other most are usually the ones touching in 3D.', 'So: do the attention maps of a small transformer, trained only on sequences, recover real 3D contacts? And how does that compare with the classical method, which lines up the same protein from many species and looks for positions that mutate together?'],
-      table: { head: ['Method', 'What it is'], rows: [['Evolution statistics (DCA)', 'Classical, no neural network'], ['My small transformer', 'Trained on one family at a time'], ['ESM-2 (35M)', 'A large model trained on millions of proteins']] },
-      after: ['All three are scored against real structures from the PDB, on the same protein families from Pfam.'] },
+      table: { head: ['Method', 'What it is'], rows: [['Evolution statistics (DCA)', 'Classical, no neural network'], ['My small transformer', 'Trained on the Ras superfamily only'], ['ESM-2 (35M)', 'A large model trained on millions of proteins']] },
+      after: ['All three will be scored against 2FN4, a crystal structure of a Ras protein from the PDB. Ras proteins are switches inside cells that help control growth and division.'] },
     { h: 'How the model works', body: ['Only the encoder half of the original transformer: nothing needs generating, and the encoder lets every position look at every other in both directions, which matters for contacts. It is trained as a masked language model: hide some amino acids and guess them from the rest.'],
       figure: true,
-      table: { head: ['', ''], rows: [['Architecture', 'Transformer encoder, pre-norm'], ['Vocabulary', '23 tokens: 20 amino acids, [PAD], [MASK], [UNK]'], ['Max length', '512'], ['Vector size', '64'], ['Heads', '4, of 16 each'], ['Feed-forward', '64 → 256 → 64, GELU'], ['Blocks', '4 (planned)']] } },
-    { h: 'Done so far', checks: [[true, 'Vocabulary and encode: a protein string to 512 token IDs, cropped to a random window when long'], [true, 'Embedding (23 × 64) and position (512 × 64) tables, learned'], [true, 'Multi-head attention, 4 heads of 16, with a padding mask'], [true, 'Layer norm with gamma and beta, and the feed-forward'], [true, 'One full encoder block, forward pass working'], [false, 'Stack four blocks, add the output head and the loss'], [false, 'The backward pass, by hand, and a training loop with Adam'], [false, 'Check it against PyTorch: same weights, same outputs and gradients'], [false, 'Data from Pfam and the PDB, DCA baselines, contact scoring, ESM-2 comparison']] },
+      table: { head: ['', ''], rows: [['Architecture', 'Transformer encoder, pre-norm'], ['Vocabulary', '23 tokens: 20 amino acids, [PAD], [MASK], [UNK]'], ['Max length', '512'], ['Vector size', '64'], ['Heads', '4, of 16 each'], ['Feed-forward', '64 → 256 → 64, GELU'], ['Blocks', '4']] } },
+    { h: 'The first run was memorising', body: ['I trained first on one Pfam family, PF00071. It reached 20.8% on unseen proteins, but 38.3% on the ones it was training on. The data was the problem: 93% of those proteins had a near-copy in the dataset, so remembering them paid off more than learning general patterns.', 'So I rebuilt the dataset from seven subfamilies of the Ras superfamily and dropped any protein too similar to one already kept. That left 6,480: 5,962 to train on and 518 to test on. The second run learned more slowly, but its two lines stay together.'],
+      curves: true,
+      after: ['Both runs got about 21% on their own unseen proteins. On 464 proteins that neither had trained on, or on anything similar, the first got 12.6% and the second 21.2%. That test favours the second model, which trained on all seven subfamilies and for longer.'] },
+    { h: 'Against ESM-2', body: ['The model plays fill in the blank: 15% of the letters in a protein are hidden and it has to guess them. I gave ESM-2, Meta’s protein language model, the same 518 proteins with the same letters hidden. Right is how many it guessed out of 100; the first row always guesses the most common letters.'],
+      table: { num: true, head: ['Model', 'Weights', 'Loss', 'Right'], rows: [['Common letters', '–', '2.90', '9.5'], ['This model', '235K', '2.55', '20.9'], ['ESM-2 8M', '7.5M', '2.29', '29.5'], ['ESM-2 35M', '33.5M', '2.04', '36.7']] },
+      after: ['ESM-2 is clearly better. The smaller one is also 32 times bigger than mine, and it was trained on tens of millions of proteins.'] },
+    { h: 'What I don’t know yet', list: ['Whether the attention finds contacts. This is the actual question, and I haven’t tested it yet.', 'What kind of patterns it learned. It could be mostly using the letters right next to the hidden one.', 'How many of the 518 test proteins ESM-2 had already seen in training. Probably some.', 'Anything about other proteins. It only knows the Ras superfamily.'] },
+    { h: 'Done so far', checks: [[true, 'The encoder in NumPy: embeddings, four-head attention, layer norm, feed-forward, four blocks'], [true, 'The backward pass by hand for every layer, checked against finite differences'], [true, 'A training loop with Adam written by hand, checked against PyTorch’s'], [true, 'Training on a GPU, through CuPy'], [true, 'A dataset without near-copies, and a second training run'], [true, 'Comparison with ESM-2 8M and 35M'], [false, 'The same architecture in PyTorch, with the same settings'], [false, 'A baseline that guesses from neighbouring letters, and DCA'], [false, 'Scoring the attention maps against real 3D contacts']] },
     { h: 'References', list: ['Vaswani et al. (2017). Attention Is All You Need.', 'Rao et al. (2020). Transformer protein language models are unsupervised structure learners.', 'Lin et al. (2023). Evolutionary-scale prediction of atomic-level protein structure with a language model (ESM-2, ESMFold).', 'Jumper et al. (2021). Highly accurate protein structure prediction with AlphaFold.'] },
   ],
 };
@@ -108,11 +116,12 @@ export default function ProjectPage() {
             {s.img && <figure className="pp-fig"><img src={s.img[0]} alt={s.img[1]} loading="lazy" /></figure>}
             {s.figure && <figure className="pp-fig pp-fig-svg"><ProteinFigure /></figure>}
             {s.table && (
-              <div className="pp-table"><table>
+              <div className={`pp-table${s.table.num ? ' is-num' : ''}`}><table>
                 {s.table.head.some(Boolean) && <thead><tr>{s.table.head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>}
                 <tbody>{s.table.rows.map(r => <tr key={r[0]}>{r.map((c, i) => (i === 0 && !s.table.head.some(Boolean) ? <th key={i} scope="row">{c}</th> : <td key={i}>{c}</td>))}</tr>)}</tbody>
               </table></div>
             )}
+            {s.curves && <ProteinCurves />}
             {s.after?.map((t, i) => <p key={i}>{t}</p>)}
             {s.actions && (
               <div className="pp-actions">
