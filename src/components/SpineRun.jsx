@@ -3,19 +3,19 @@ import { deferred } from '../lazy.js';
 import { SpineFigure, FlowList, SPINE_FLOW } from './Figures.jsx';
 
 /* A replay of one real Spine run (invoice ZP-26-0093) over the graph it ran on.
-   Inputs and outputs are the ones in the repo (trial-case/validated-invoices.csv and purchase-orders.json);
+   Inputs and outputs are the ones in the repo (trial-case/invoice-register.csv and purchase-orders.json);
    the tool calls are the ones each agent is wired to make in trial-case/invoice-processing.py.
-   Time is compressed: the real run took 141 s on qwen3:4b. */
+   Time is compressed: the real run took 70 s up to the pause and 29 s after it, on qwen3:4b. */
 const STEPS = [
   { node: 'start', who: 'You', text: 'Check and validate the invoice with the number ZP-26-0093' },
-  { node: 'extractor', who: 'tool · list_files', text: 'sample_invoice_ZP-26-0093.pdf, among four invoices' },
   { node: 'extractor', who: 'tool · read_invoice', text: 'Zenith Packaging Co. · ZP-26-0093 · 27 Nov 2026 · PO-7745' },
   { node: 'extractor', who: 'extractor → JSON', code: true, text: '{ "vendor": "Zenith Packaging Co.", "invoice_no": "ZP-26-0093", "po_number": "PO-7745",\n  "lines": [ { "HDPE drum, 200 L", "qty": 46, "rate": 1240 }, …2 more ],\n  "total": 126425.2 }' },
   { node: 'check_fields', who: 'decision', code: true, text: '[decision] All required fields are present.' },
-  { node: 'validator', who: 'tool · get_po_details', text: 'PO-7745 orders 40 drums at 1,180, 120 carboys at 310, 6 boxes of caps at 2,150' },
-  { node: 'validator', who: 'invoice vs order', text: 'Drums: 46 at 1,240 against 40 at 1,180. Carboys and caps match.' },
-  { node: 'csv', who: 'tool · write_validated_invoice', code: true, text: 'PO-7745, ZP-26-0093, 2026-11-30, INVALID' },
-  { node: 'csv', who: 'Result', text: 'INVALID, in 141 s on a 4B model running locally', last: true },
+  { node: 'check_order', who: 'Python, not the model', code: true, text: '[check] ZP-26-0093 against PO-7745: INVALID\n  - HDPE drum: billed 46, ordered 40\n  - HDPE drum: billed at 1,240.00, ordered at 1,180.00' },
+  { node: 'review', who: 'paused · a person', text: 'Rejected: “We ordered 40 drums at 1,180. Please send a corrected invoice.”' },
+  { node: 'writer', who: 'tool · get_vendor_contact', text: 'Arjun Mehta, Zenith Packaging Co.' },
+  { node: 'writer', who: 'writer → email', text: '“Hi Arjun Mehta, the invoice ZP-26-0093 for INR 126,425.20 has been rejected. We ordered 40 HDPE drums…”' },
+  { node: 'record', who: 'Result', text: 'REJECTED, and written to the register. 99 s on a 4B model running locally, plus the wait for a person', last: true },
 ];
 const STEP_MS = 1500;
 /* the live version (WebLLM, PromptBar) only loads when someone asks for it */
