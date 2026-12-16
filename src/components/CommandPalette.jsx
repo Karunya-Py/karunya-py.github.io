@@ -24,6 +24,7 @@ export default function CommandPalette() {
   const COMMANDS = useMemo(() => [
     { g: 'Go to', k: 'About', run: () => go('about') },
     { g: 'Go to', k: 'Projects', run: () => go('projects') },
+    { g: 'Go to', k: 'Open source', run: () => go('open-source') },
     { g: 'Go to', k: 'Videos', run: () => go('videos') },
     { g: 'Go to', k: 'Journey', run: () => go('journey') },
     { g: 'Go to', k: 'Stack', run: () => go('stack') },

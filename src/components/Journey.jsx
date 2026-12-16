@@ -23,7 +23,7 @@ const AGENTS = [
 /* what comes next, dated so it stays honest; update the date when the plan moves */
 const NEXT_UPDATED = 'December 2026';
 const NEXT = [
-  { when: 'Now', title: 'Protein model', line: 'The backward pass, by hand, checked against PyTorch', state: 'now' },
+  { when: 'Now', title: 'Protein model', line: 'Trained. Now: does its attention find real 3D contacts?', state: 'now' },
   { when: 'Next', title: 'A domain project', line: 'Machine learning applied to a field outside software', state: 'next' },
   { when: 'Next', title: 'MyDBMS', line: 'A small database in Rust, with its own query language', state: 'next' },
   { when: 'From 15 Jan', title: 'Open-source month', line: 'A month of fixes merged into other people’s projects', state: 'next' },

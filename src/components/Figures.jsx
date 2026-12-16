@@ -67,11 +67,11 @@ export function SpineFigure({ active } = {}) {
   );
 }
 
-/* The protein model, as configured in model.py; only the first encoder block runs today */
+/* The protein model, as configured in model.py: trained end to end; scoring its attention is what comes next */
 export function ProteinFigure() {
   return (
     <svg className="fig" viewBox="0 0 440 520" role="img" aria-labelledby="fig-protein-t">
-      <title id="fig-protein-t">The protein model. A sequence becomes 512 token IDs, then embeddings of size 64 with learned positions. One encoder block works today: layer norm, attention with 4 heads of 16, and a 64 to 256 to 64 feed-forward. Stacking four blocks, the output head, and comparing attention maps with real 3D contacts come next.</title>
+      <title id="fig-protein-t">The protein model. A sequence becomes 512 token IDs, then embeddings of size 64 with learned positions. Four encoder blocks follow, each with layer norm, attention with 4 heads of 16, and a 64 to 256 to 64 feed-forward. A linear layer then guesses the hidden amino acid. Comparing the attention maps with real 3D contacts comes next.</title>
       <Defs />
       <Box x={110} y={14} w={220} h={36} label="MKTAYIAK…" r={18} />
       <Arrow d="M220 50 V72" />
@@ -79,20 +79,20 @@ export function ProteinFigure() {
       <Arrow d="M220 118 V140" />
       <Box x={110} y={142} w={220} label="embedding + position" tag="23 × 64 and 512 × 64" />
       <Arrow d="M220 186 V208" />
-      {/* the stack that is still to come sits behind the one block that works */}
-      <rect x={100} y={202} width={244} height={168} rx={14} fill="none" stroke={OPAL} strokeDasharray="5 4" transform="translate(10 -8)" />
-      <text x={352} y={208} fill={OPAL} fontSize="12" textAnchor="end">× 4 next</text>
+      {/* the other three blocks, stacked behind the first */}
+      <rect x={100} y={202} width={244} height={168} rx={14} fill="none" stroke="rgba(244,244,242,.25)" transform="translate(10 -8)" />
+      <text x={364} y={214} fill={W} fontSize="13" fontWeight="500">× 4</text>
       <rect x={100} y={210} width={240} height={168} rx={14} fill="rgba(244,244,242,.03)" stroke="rgba(244,244,242,.4)" />
       <text x={116} y={232} fill={DIM} fontSize="11.5" className="fig-mono">encoder block</text>
       <Box x={116} y={242} w={208} h={34} label="layer norm" r={8} />
       <Box x={116} y={284} w={208} h={40} label="attention" tag="4 heads × 16, padding mask" r={8} />
       <Box x={116} y={332} w={208} h={36} label="feed-forward 64→256→64" r={8} />
-      <Arrow d="M220 378 V402" next />
-      <Box x={110} y={404} w={220} label="linear 64 → 23" tag="guess the hidden amino acid" next />
+      <Arrow d="M220 378 V402" />
+      <Box x={110} y={404} w={220} label="linear 64 → 23" tag="guess the hidden amino acid" />
       {/* attention maps out to the real structures */}
       <Arrow d="M324 304 C 396 304, 410 340, 410 396" next />
       <text x={432} y={420} fill={OPAL} fontSize="11.5" textAnchor="end">contacts</text>
-      <text x={432} y={435} fill={OPAL} fontSize="11.5" textAnchor="end">vs ESM-2</text>
+      <text x={432} y={435} fill={OPAL} fontSize="11.5" textAnchor="end">in real 3D</text>
       <Legend y={490} />
     </svg>
   );
@@ -112,9 +112,9 @@ export const PROTEIN_FLOW = [
   { id: 'enc', label: 'encode', tag: '→ 512 token IDs' },
   { id: 'emb', label: 'embedding + position', tag: '23 × 64 and 512 × 64' },
   { id: 'blk', label: 'encoder block', tag: 'layer norm · attention 4 × 16 · feed-forward 64→256→64' },
-  { id: 'x4', label: '× 4 blocks', tag: 'next', next: true },
-  { id: 'out', label: 'linear 64 → 23', tag: 'next · guess the hidden amino acid', next: true },
-  { id: 'cmp', label: 'contacts vs ESM-2', tag: 'next · attention maps against real 3D contacts', next: true },
+  { id: 'x4', label: '× 4 blocks', tag: 'the same block, stacked' },
+  { id: 'out', label: 'linear 64 → 23', tag: 'guess the hidden amino acid' },
+  { id: 'cmp', label: 'contacts in real 3D', tag: 'next · do the attention maps find them?', next: true },
 ];
 export function FlowList({ items, active, label }) {
   return (

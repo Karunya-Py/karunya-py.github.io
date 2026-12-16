@@ -17,8 +17,9 @@ const GROUPS = [
   },
   {
     k: 'Machine learning', n: '02', items: [
-      ['NumPy', 'A transformer and its autograd, by hand'],
-      ['PyTorch', 'Scaling the protein model'],
+      ['NumPy', 'A transformer and its backward pass, by hand'],
+      ['CuPy', 'Training it on a GPU'],
+      ['PyTorch', 'Checking the protein model'],
       ['Transformers', 'Attention, from the maths up'],
       ['XGBoost', 'Tata Motors prediction'],
     ],
