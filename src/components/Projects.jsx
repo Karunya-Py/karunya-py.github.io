@@ -41,7 +41,7 @@ const PROJECTS = [
     id: 'ic-manage', tab: 'ic-manage', color: '#d4d4d0', done: true,
     kicker: 'Club software', status: 'In use',
     title: 'IC Manage',
-    lead: 'The system Innovation Center, the build club at GITAM Hyderabad, uses to run its inventory, members, events and projects. Members ask for parts, admins approve them. The architecture and the decisions are mine; I used AI for this project.',
+    lead: 'The system Innovation Center, the build club at GITAM Hyderabad, uses to run its inventory, members, events and projects. Members ask for parts, admins approve them, and the stock keeps itself right.',
     chips: ['FastAPI', 'Supabase', 'Postgres', 'React'],
     papers: [
       { title: 'Part 1 · Schema', description: 'Requests tied to people, parts and projects' },

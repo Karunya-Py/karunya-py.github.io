@@ -32,7 +32,7 @@ const SPINE = {
 const IC = {
   id: 'ic-manage', kicker: 'Club software · in use · December 2026', title: 'IC Manage',
   lead: 'The management system of Innovation Center, the build club at GITAM Hyderabad. Members borrow parts and keep their own profile up to date. Admins look after the inventory, members, events and projects, and what they change shows up on the club’s website.',
-  facts: [['Status', 'In use by the club'], ['Built in', '2 to 3 days'], ['My part', 'Architecture, design and decisions. I used AI for this project.'], ['Code', 'Private, since it belongs to the club']],
+  facts: [['Status', 'In use by the club'], ['Built in', '2 to 3 days'], ['Server', 'About 400 lines of Python'], ['Code', 'Private, since it belongs to the club']],
   sections: [
     { h: 'Why', body: ['The club’s old app came from a template, and most of it went unused. I rebuilt it around what people do: borrow a part, bring it back, keep their own profile up to date.'] },
     { h: 'How it fits together', body: ['There are two apps and one database. The management app sends every change to a small server, and only the server holds the key that can write. The club’s public website reads the same database and can’t change anything, so a problem on the website can’t damage the records.'],
@@ -44,6 +44,7 @@ const IC = {
       table: { head: ['Action', 'Member', 'Admin'], rows: [['Edit a profile', 'Own only', 'Any'], ['Ask for a part', 'Yes', 'Yes'], ['Return a loan', 'Own only', 'Any'], ['Approve a request', 'No', 'Yes'], ['Change stock, events or projects', 'No', 'Yes']] } },
     { h: 'What I left out', list: ['Refresh token rotation. For a club this size it adds work and solves nothing.', 'Logins on the public website. It only ever reads.', 'Full-size photos. Storage is 1 GB, so every upload is shrunk to 150 KB or less, and its location data is removed.'] },
     { h: 'What I’d do next', list: ['Record when a part came back, so late returns are easy to find.', 'Remove the old columns that repeat what the new tables already say.', 'Store every time with its time zone.'] },
+    { h: 'My part', body: ['The architecture and the decisions are mine; I used AI for this project.'] },
   ],
 };
 
