@@ -36,12 +36,12 @@ const Legend = ({ y, x = 24, next = 'next' }) => (
   </g>
 );
 
-/* Spine's invoice agent, as it is wired in trial-case/invoice-processing.py */
+/* Spine's invoice agent, as it is wired in trial-case/invoice-processing.py (its small brief step is left out) */
 export function SpineFigure({ active } = {}) {
   return (
-    <svg className="fig" viewBox="-44 0 484 470" role="img"
+    <svg className="fig" viewBox="-44 0 484 540" role="img"
       aria-labelledby="fig-spine-t">
-      <title id="fig-spine-t">The invoice agent's graph. extractor reads the PDF and replies with JSON. check_fields, plain Python, sends the run back to extractor when fields are missing, up to three tries, then stops with Needs review. validator compares the invoice with its purchase order and writes a CSV row. Checking quantities and sums in Python is the next step.</title>
+      <title id="fig-spine-t">The invoice agent's graph. extractor reads the PDF and replies with JSON. check_fields, plain Python, sends the run back to extractor when fields are missing, up to three tries, then straight to review. check_order, plain Python, checks every quantity, rate and sum against the purchase order. review pauses the run until a person approves or rejects. writer emails the vendor. record writes the row to the ERP.</title>
       <Defs />
       <Box x={140} y={16} w={160} h={36} label="start" on={active === 'start'} r={18} />
       <Arrow d="M220 52 V78" />
@@ -52,17 +52,18 @@ export function SpineFigure({ active } = {}) {
       <Arrow d="M110 182 C 72 182, 72 102, 106 102" />
       <text x="-40" y="140" fill={DIM} fontSize="11.5">missing fields</text>
       <text x="-40" y="155" fill={DIM} fontSize="11.5">up to 3 tries</text>
-      {/* gives up */}
-      <Arrow d="M330 182 H 360" />
-      <Box x={362} y={166} w={70} h={34} label="review" on={active === 'review'} r={8} />
       <Arrow d="M220 204 V238" />
-      <Box x={110} y={240} w={220} label="validator" on={active === 'validator'} tag="agent · matches the PO" />
+      <Box x={110} y={240} w={220} label="check_order" on={active === 'check_order'} tag="Python · every number" />
+      {/* gives up: a person looks at it instead */}
+      <Arrow d="M330 182 C 372 182, 372 342, 334 342" />
+      <text x="372" y="258" fill={DIM} fontSize="11.5">still</text>
+      <text x="372" y="273" fill={DIM} fontSize="11.5">missing</text>
       <Arrow d="M220 284 V318" />
-      <Box x={110} y={320} w={220} label="validated-invoices.csv" on={active === 'csv'} tag="one row per verdict" />
-      {/* what comes next */}
-      <Arrow d="M330 262 C 372 262, 378 320, 378 368" next />
-      <Box x={296} y={372} w={136} h={44} label="sums in Python" tag="not the model" next />
-      <Legend y={444} />
+      <Box x={110} y={320} w={220} label="review" on={active === 'review'} tag="pause · a person decides" />
+      <Arrow d="M220 364 V398" />
+      <Box x={110} y={400} w={220} label="writer" on={active === 'writer'} tag="agent · emails the vendor" />
+      <Arrow d="M220 444 V478" />
+      <Box x={110} y={480} w={220} label="record" on={active === 'record'} tag="ERP register, through MCP" />
     </svg>
   );
 }
@@ -121,10 +122,11 @@ export function ICFigure() {
 export const SPINE_FLOW = [
   { id: 'start', label: 'start' },
   { id: 'extractor', label: 'extractor', tag: 'agent · reads the PDF → JSON' },
-  { id: 'check_fields', label: 'check_fields', tag: 'decision · plain Python', note: 'Missing fields go back to extractor, up to 3 tries, then stop for review' },
-  { id: 'validator', label: 'validator', tag: 'agent · matches the PO' },
-  { id: 'csv', label: 'validated-invoices.csv', tag: 'one row per verdict' },
-  { id: 'next', label: 'sums in Python', tag: 'next · not the model', next: true },
+  { id: 'check_fields', label: 'check_fields', tag: 'decision · plain Python', note: 'Missing fields go back to extractor, up to 3 tries, then straight to review' },
+  { id: 'check_order', label: 'check_order', tag: 'plain Python · every number' },
+  { id: 'review', label: 'review', tag: 'pause · a person decides' },
+  { id: 'writer', label: 'writer', tag: 'agent · emails the vendor' },
+  { id: 'record', label: 'record', tag: 'ERP register, through MCP' },
 ];
 export function FlowList({ items, active, label }) {
   return (

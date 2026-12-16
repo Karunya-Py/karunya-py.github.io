@@ -23,7 +23,8 @@ Every push to `main` builds the site and deploys it to GitHub Pages (`.github/wo
 - **Open source** (`src/components/OpenSource.jsx`): fixes merged into other projects, and the ones in review.
 - **Spine in the browser** (`src/spine-js/`, `src/components/LiveSpine.jsx`): a JavaScript port of the Spine invoice
   agent. The model runs on your GPU through [WebLLM](https://github.com/mlc-ai/web-llm) (WebGPU), in a worker, and
-  walks the same graph as the Python version: extractor → check_fields → validator. The invoices are made up.
+  walks the same graph as the Python version: extractor → check_fields → check_order → review → writer → record.
+  `check.js` is the Python check, ported, and the visitor answers the pause. The invoices are made up.
 - **⌘K / Ctrl+K** (`src/components/CommandPalette.jsx`): jump to a section, open a write-up, copy the email, turn
   motion off.
 
