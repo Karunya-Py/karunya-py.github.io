@@ -8,11 +8,11 @@ const Folder = deferred(() => import('./bits/Folder.jsx'));
    - a glass folder (React Bits' Folder) holding its milestones, which opens the first time it comes into view
    - what it is, in two lines, with a link to the code where it is public
    - a short case study beside a figure drawn from the project itself
-   Colour follows the hero's idea: white for what is built, opal for what is still being explored. */
+   Each folder takes one of the colours in the hero's swirl. Lilac is left out: in the figures it means "not built yet". */
 
 const PROJECTS = [
   {
-    id: 'spine', flagship: true, tab: 'spine', color: '#e9e8e4', done: true,
+    id: 'spine', flagship: true, tab: 'spine', color: '#9ccbe8', done: true,
     kicker: 'Agent framework', status: 'v1.0 shipped',
     title: 'Spine',
     lead: 'A small Python runtime for AI agents, about 500 lines. An agent is a graph of nodes; runs can pause for a person and pick up later; models run locally through Ollama, with no API key.',
@@ -38,7 +38,7 @@ const PROJECTS = [
     },
   },
   {
-    id: 'ic-manage', tab: 'ic-manage', color: '#d4d4d0', done: true,
+    id: 'ic-manage', tab: 'ic-manage', color: '#8fd1c0', done: true,
     kicker: 'Club software', status: 'In use',
     title: 'IC Manage',
     lead: 'The system Innovation Center, the build club at GITAM Hyderabad, uses to run its inventory, members, events and projects. Members ask for parts, admins approve them, and the stock keeps itself right.',
@@ -51,7 +51,7 @@ const PROJECTS = [
     ],
   },
   {
-    id: 'protein', tab: 'protein-lm', color: '#e9e8e4', done: true,
+    id: 'protein', tab: 'protein-lm', color: '#e3b5cf', done: true,
     kicker: 'Research', status: 'v1 finished',
     title: 'A protein language model',
     lead: 'A transformer written from scratch, forward and backward, and trained on protein sequences. Hide some of the amino acids and it guesses what they were.',
