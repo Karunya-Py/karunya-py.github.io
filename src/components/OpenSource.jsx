@@ -2,6 +2,10 @@
    and links to the change itself. The two oldest link to commits, because the account that opened those pull
    requests is gone and the commits are not. */
 const MERGED = [
+  { name: 'MusicBrainz Picard', when: 'Dec 2026', href: 'https://github.com/metabrainz/picard/pull/3707', ref: '#3707',
+    was: 'Synced lyrics with a colon before the fraction, like [00:01:50], crashed the save to ID3, and some timestamps came out a millisecond off.', now: 'Now they save correctly.' },
+  { name: 'MusicBrainz Picard', when: 'Dec 2026', href: 'https://github.com/metabrainz/picard/pull/3700', ref: '#3700',
+    was: 'Invalid LINK frames broke the conversion to ID3v2.3.', now: 'Now they’re removed first, and the log names the file.' },
   { name: 'coverage.py', when: 'Dec 2026', href: 'https://github.com/coveragepy/coveragepy/pull/2452', ref: '#2452',
     was: 'Run as a Python module, the help for a single command called the program __main__.py.', now: 'Now it says coverage.' },
   { name: 'beets', when: 'Dec 2026', href: 'https://github.com/beetbox/beets/pull/7274', ref: '#7274',
@@ -17,7 +21,8 @@ const MERGED = [
 /* move a row up to MERGED when its pull request lands */
 const REVIEW = [
   ['pytest', 'https://github.com/pytest-dev/pytest/pull/15637'],
-  ['MusicBrainz Picard', 'https://github.com/metabrainz/picard/pull/3700'],
+  ['Picard #3713', 'https://github.com/metabrainz/picard/pull/3713'],
+  ['Picard #3711', 'https://github.com/metabrainz/picard/pull/3711'],
   ['icalendar', 'https://github.com/PyCalendar/icalendar/pull/2253'],
   ['BinderHub', 'https://github.com/jupyterhub/binderhub/pull/2152'],
   ['DocsGPT', 'https://github.com/arc53/DocsGPT/pull/3479'],
@@ -43,7 +48,7 @@ export default function OpenSource() {
         </ul>
         <div className="oss-review">
           <h3>In review</h3>
-          <ul>{REVIEW.map(([n, h]) => <li key={n}><a href={h} target="_blank" rel="noopener noreferrer" translate="no">{n} <span aria-hidden="true">↗</span></a></li>)}</ul>
+          <ul>{REVIEW.map(([n, h]) => <li key={h}><a href={h} target="_blank" rel="noopener noreferrer" translate="no">{n} <span aria-hidden="true">↗</span></a></li>)}</ul>
         </div>
       </div>
     </section>
