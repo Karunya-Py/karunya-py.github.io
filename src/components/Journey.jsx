@@ -24,7 +24,7 @@ const AGENTS = [
 const NEXT_UPDATED = 'December 2026';
 const NEXT = [
   { when: 'Now', title: 'MyDBMS', line: 'A small database in Rust, with its own query language', state: 'now' },
-  { when: 'From 15 Jan', title: 'Open-source month', line: 'A month of fixes merged into other people’s projects', state: 'next' },
+  { when: 'From 15 Jan', title: 'A whole month of open source', line: 'Already started: the fixes so far are further up this page', state: 'next' },
 ];
 
 const STOPS = [
@@ -45,10 +45,13 @@ const STOPS = [
   },
   {
     tick: 'Next', era: 'Year 2', title: 'What comes next',
-    body: 'Spine took five days from an empty folder to v1.0. The protein model is done too. Next is a database in Rust, learning the language as I go, with a first release by 15 January. Then a month on open source.',
+    body: 'Spine took five days from an empty folder to v1.0. The protein model is done too. Next is a database in Rust, learning the language as I go, with a first release by 15 January. I’ve already started on open source, and from then it gets a whole month.',
     media: 'now',
   },
 ];
+
+/* how much you scroll for each pixel travelled sideways: under 1, the journey moves faster than the wheel */
+const PACE = 0.55;
 
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -70,8 +73,9 @@ export default function Journey() {
       el.classList.toggle('jr-h', horizontal);
       if (!horizontal) { el.style.height = ''; tr.style.transform = ''; geo.current = { horizontal: false, travel: 0, span: 1 }; return; }
       const travel = Math.max(0, tr.scrollWidth - innerWidth);
-      el.style.height = `${travel + innerHeight}px`;
-      geo.current = { horizontal: true, travel, span: Math.max(1, travel) };
+      const span = travel * PACE;
+      el.style.height = `${span + innerHeight}px`;
+      geo.current = { horizontal: true, travel, span: Math.max(1, span) };
     };
     const draw = () => {
       raf = 0;
