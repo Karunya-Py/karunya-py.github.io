@@ -24,6 +24,7 @@ export default function CommandPalette() {
   const COMMANDS = useMemo(() => [
     { g: 'Go to', k: 'About', run: () => go('about') },
     { g: 'Go to', k: 'Projects', run: () => go('projects') },
+    { g: 'Go to', k: 'Open source', run: () => go('open-source') },
     { g: 'Go to', k: 'Videos', run: () => go('videos') },
     { g: 'Go to', k: 'Journey', run: () => go('journey') },
     { g: 'Go to', k: 'Stack', run: () => go('stack') },
@@ -32,11 +33,14 @@ export default function CommandPalette() {
     { g: 'Do', k: 'Run Spine live in your browser', run: () => dispatchEvent(new Event('spine-live')) },
     { g: 'Do', k: 'Replay a real Spine run', run: () => { go('spine'); setTimeout(() => dispatchEvent(new Event('spine-replay')), 900); } },
     { g: 'Read', k: 'Spine, the full write-up', run: () => openProject('spine') },
+    { g: 'Read', k: 'IC Manage, the full write-up', run: () => openProject('ic-manage') },
     { g: 'Read', k: 'The protein model, the full write-up', run: () => openProject('protein') },
     { g: 'Do', k: 'Copy email address', hint: EMAIL, keep: true, run: async () => {
       try { await navigator.clipboard.writeText(EMAIL); setNote('Email address copied'); } catch { setNote(EMAIL); }
     } },
     { g: 'Do', k: () => (isStill() ? 'Turn motion on' : 'Turn motion off'), run: () => setStill(!isStill()) },
+    { g: 'Open', k: 'Résumé, one page', run: () => window.open('resume.pdf', '_blank', 'noopener') },
+    { g: 'Open', k: 'Full résumé', run: () => window.open('resume-full.pdf', '_blank', 'noopener') },
     { g: 'Open', k: 'GitHub', hint: 'Karunya-Py', run: () => window.open('https://github.com/Karunya-Py', '_blank', 'noopener') },
     { g: 'Open', k: 'LinkedIn', run: () => window.open('https://www.linkedin.com/in/karunya-muddana/', '_blank', 'noopener') },
     { g: 'Open', k: 'YouTube channel', run: () => window.open('https://www.youtube.com/@KarunyaMuddana', '_blank', 'noopener') },
@@ -88,7 +92,7 @@ export default function CommandPalette() {
         <input ref={input} className="cmdk-in" value={q} onChange={e => setQ(e.target.value)} onKeyDown={onKey}
           placeholder="Jump to a section, copy the email…" role="combobox" aria-expanded="true" aria-controls="cmdk-list"
           aria-activedescendant={list[sel] ? `cmdk-${sel}` : undefined} aria-autocomplete="list" spellCheck={false} autoComplete="off" />
-        <ul className="cmdk-list" id="cmdk-list" role="listbox" aria-label="Commands">
+        <ul className="cmdk-list" data-lenis-prevent id="cmdk-list" role="listbox" aria-label="Commands">
           {list.length === 0 && <li className="cmdk-empty" role="presentation">Nothing matches “{q}”</li>}
           {list.map((c, i) => {
             const head = c.g !== lastG ? (lastG = c.g) : null;

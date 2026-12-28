@@ -74,7 +74,7 @@ export default function About() {
           {/* fit, a touch of personality, and one clear next step */}
           <section className="t t-fit" data-sw="fit" aria-label="Working together">
             <Words as="p" className="t-lbl" text="Working together" />
-            <Words as="p" className="ab-fit" text="Taking on freelance work alongside my degree at GITAM, Hyderabad. Off the clock, I make maths videos on YouTube." />
+            <Words as="p" className="ab-fit" text="Open to internships and freelance work, alongside my B.Tech in computer science at GITAM, Hyderabad. Off the clock, I make maths videos on YouTube." />
             <div className="ab-cta">
               <a className="btn-p" href="#contact">Start a project</a>
               <a className="btn-s" href="#projects">See the work <span aria-hidden="true">→</span></a>

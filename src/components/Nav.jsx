@@ -7,6 +7,7 @@ import BubbleMenu from './bits/BubbleMenu.jsx';
 const ITEMS = [
   ['about', '#about', -6],
   ['projects', '#projects', 6],
+  ['open source', '#open-source', -3],
   ['videos', '#videos', -4],
   ['journey', '#journey', 5],
   ['stack', '#stack', -5],

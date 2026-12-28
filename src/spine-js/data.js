@@ -73,3 +73,10 @@ export const PURCHASE_ORDERS = {
   ]
  }
 };
+/* who to write to at each vendor: the ERP's vendors.json. The people and addresses are made up too. */
+export const VENDORS = {
+ "Acme Reagents Pvt. Ltd.": { contact: "Priya Rao", email: "accounts@acme-reagents.example" },
+ "Zenith Packaging Co.": { contact: "Arjun Mehta", email: "billing@zenith-packaging.example" },
+ "Riverbend Industrial Gases Ltd.": { contact: "Sana Iqbal", email: "ar@riverbend-gases.example" },
+ "Lakeview Solvents Pvt. Ltd.": { contact: "Vikram Shah", email: "accounts@lakeview-solvents.example" }
+};

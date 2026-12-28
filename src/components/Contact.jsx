@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MotionToggle } from '../motion.jsx';
+import { useOnLight } from '../onLight.js';
 import { isMac } from './CommandPalette.jsx';
 
 /* The last section turns the world over: the page goes white, so the inverting cursor turns black.
@@ -48,17 +49,8 @@ export default function Contact() {
   };
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  /* when the white section reaches the menu, the menu bubbles turn black */
   const root = useRef(null);
-  useEffect(() => {
-    const html = document.documentElement;
-    /* the bubbles sit in the top 72 px, so flip as soon as the white edge gets there */
-    const el = root.current;
-    const check = () => { const r = el.getBoundingClientRect(); html.classList.toggle('on-light', r.top < 76 && r.bottom > 40); };
-    check();
-    addEventListener('scroll', check, { passive: true }); addEventListener('resize', check);
-    return () => { removeEventListener('scroll', check); removeEventListener('resize', check); html.classList.remove('on-light'); };
-  }, []);
+  useOnLight(root);
 
   return (
     <section className="contact" id="contact" aria-labelledby="contact-h" ref={root}>
@@ -79,7 +71,8 @@ export default function Contact() {
           {LINKS.map(([k, href]) => (
             <li key={k}><a className="btn-s" href={href} target="_blank" rel="noopener noreferrer">{k} <span aria-hidden="true">↗</span></a></li>
           ))}
-          {HAS_RESUME && <li><a className="btn-s" href="resume.pdf" target="_blank" rel="noopener">Résumé (PDF) <span aria-hidden="true">↗</span></a></li>}
+          {HAS_RESUME && <li><a className="btn-s" href="resume.pdf" target="_blank" rel="noopener">Résumé, one page <span aria-hidden="true">↗</span></a></li>}
+          {HAS_RESUME && <li><a className="btn-s" href="resume-full.pdf" target="_blank" rel="noopener">Full résumé <span aria-hidden="true">↗</span></a></li>}
         </ul>
 
         {/* what people usually come with: one row, same left edge as everything above */}

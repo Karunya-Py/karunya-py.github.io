@@ -18,18 +18,21 @@ Every push to `main` builds the site and deploys it to GitHub Pages (`.github/wo
 - **Loader** (`src/components/Loader.jsx`): a counter and a window that tracks real loading progress, then grows to
   the edges of the screen.
 - **About** (`src/components/About.jsx`, `src/swarm/swarm.js`): tiles built on screen by four agent cursors.
-- **Projects** (`src/components/Projects.jsx`, `ProjectPage.jsx`): Spine and the protein model, each with a full
-  write-up at `#/spine` and `#/protein`.
+- **Projects** (`src/components/Projects.jsx`, `ProjectPage.jsx`): Spine, IC Manage and the protein model, each
+  with a full write-up at `#/spine`, `#/ic-manage` and `#/protein`.
+- **Open source** (`src/components/OpenSource.jsx`): fixes merged into other projects, grouped by project, with a screen that
+  shows the program's output before and after each one, then the ones in review.
 - **Spine in the browser** (`src/spine-js/`, `src/components/LiveSpine.jsx`): a JavaScript port of the Spine invoice
   agent. The model runs on your GPU through [WebLLM](https://github.com/mlc-ai/web-llm) (WebGPU), in a worker, and
-  walks the same graph as the Python version: extractor → check_fields → validator. The invoices are made up.
+  walks the same graph as the Python version: extractor → check_fields → check_order → review → writer → record.
+  `check.js` is the Python check, ported, and the visitor answers the pause. The invoices are made up.
 - **⌘K / Ctrl+K** (`src/components/CommandPalette.jsx`): jump to a section, open a write-up, copy the email, turn
   motion off.
 
 ## Configuration
 
 - `SITE_URL` in `.env.production` sets the canonical link, `og:url`, `robots.txt` and `sitemap.xml`.
-- Drop a `public/resume.pdf` in and the résumé link appears in Contact.
+- `public/resume.pdf` (one page) and `public/resume-full.pdf` are linked in Contact. Replace the files to update them.
 - In `hall.js`: `TIERS` (particle counts, resolution), `KN` (the two knots), `BAKE` (bake camera),
   `applyCamera` (scroll path and entrance). `window.__forceTier = 2` before load forces full quality.
 

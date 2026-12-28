@@ -1,64 +1,67 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { deferred } from '../lazy.js';
-import { ProteinFigure, FlowList, PROTEIN_FLOW } from './Figures.jsx';
 import SpineRun from './SpineRun.jsx';
 import { openProject } from './ProjectPage.jsx';
 const Folder = deferred(() => import('./bits/Folder.jsx'));
 
-/* Two projects. Each one gets three things:
+/* Spine is the flagship and gets all three of these. The others get the first two; the rest is in their write-ups:
    - a glass folder (React Bits' Folder) holding its milestones, which opens the first time it comes into view
-   - what it is, in two lines, with a link to the code
+   - what it is, in two lines, with a link to the code where it is public
    - a short case study beside a figure drawn from the project itself
-   Colour follows the hero's idea: white for what is built (Spine is shipped), opal for what is still being explored. */
+   Each folder takes one of the colours in the hero's swirl. Lilac is left out: in the figures it means "not built yet". */
 
 const PROJECTS = [
   {
-    id: 'spine', tab: 'spine', color: '#e9e8e4', done: true,
+    id: 'spine', flagship: true, tab: 'spine', color: '#9ccbe8', done: true,
     kicker: 'Agent framework', status: 'v1.0 shipped',
     title: 'Spine',
-    lead: 'A small Python runtime for AI agents, about 500 lines. An agent is a graph of nodes; runs can pause for a person and pick up later; models run locally through Ollama, with no API key.',
-    chips: ['Python', 'Ollama', 'Graphs', 'JSON memory'],
+    lead: 'A small Python runtime for AI agents, about 600 lines. An agent is a graph of nodes; runs can stop for a person and pick up later; models run locally through Ollama, with no API key.',
+    chips: ['Python', 'Ollama', 'Graphs', 'MCP'],
     link: { href: 'https://github.com/Karunya-Py/spine', label: 'Read the code' },
     papers: [
       { title: 'v0.2 · Graphs', description: 'Agents wired together as nodes' },
-      { title: 'v0.3 · Invoice agent', description: 'Extract, check, match to POs, CSV' },
+      { title: 'v0.3 · Invoice agent', description: 'Reads a PDF, checks the order' },
       { title: 'v0.4 · Pause and resume', description: 'Stop mid-run, continue later' },
       { title: 'v1.0 · Shipped', description: 'December 2026' },
     ],
-    figure: 'spine',
     caseStudy: [
       ['Why', 'Frameworks hide the loop. I wanted to see every call a model makes, so I wrote the loop myself.'],
       ['How', 'An agent is a dictionary of nodes, and each node names the next. Six node types: start, model, tool, decision, agent and pause.'],
       ['Hard part', 'Telling each model where a message came from. Passed along as a user message, one agent’s answer looked to the next like something the user had pasted in.'],
-      ['Result', 'An invoice agent judged two real runs against their orders: one valid in 93 s, one invalid in 141 s, because 46 drums at 1,240 did not match an order for 40 at 1,180.'],
-      ['Next', 'Check quantities and sums in plain Python instead of trusting the model, and let a paused run take a person’s answer.'],
+      ['Result', 'An invoice agent got all four test invoices right. It passed the good one, and caught a wrong quantity and price, a sum added up wrong and a missing order number. The model only reads and writes; Python checks every number, and a person has the last word.'],
+      ['Next', 'Memory that summarises itself when it gets long, and a vector store to search it by meaning.'],
     ],
     table: {
-      caption: 'Two real runs with qwen3:4b',
-      head: ['Invoice', 'Order', 'Verdict', 'Time'],
-      rows: [['INV-2026-0417', 'PO-7731', 'Valid', '93 s'], ['ZP-26-0093', 'PO-7745', 'Invalid', '141 s']],
+      caption: 'Four real runs with qwen3:4b',
+      head: ['Invoice', 'Check', 'Person', 'Time'],
+      rows: [['INV-2026-0417', 'Valid', 'Approved', '86 s'], ['ZP-26-0093', 'Invalid', 'Rejected', '99 s'], ['RIG-4471', 'Invalid', 'Rejected', '82 s'], ['LS-1182', 'Invalid', 'Rejected', '86 s']],
     },
   },
   {
-    id: 'protein', tab: 'protein-lm', color: '#bab3ec', done: false,
-    kicker: 'Research', status: 'In progress',
-    title: 'A protein language model',
-    lead: 'A transformer trained on protein sequences, to find out whether its attention learns which amino acids touch when the protein folds.',
-    chips: ['NumPy', 'PyTorch', 'Transformers', 'Bioinformatics'],
-    link: { href: 'https://github.com/Karunya-Py/protein-transformer-from-scratch', label: 'Follow the code' },
+    id: 'ic-manage', tab: 'ic-manage', color: '#8fd1c0', done: true,
+    kicker: 'Club software', status: 'In use',
+    title: 'IC Manage',
+    lead: 'The system Innovation Center, the build club at GITAM Hyderabad, uses to run its inventory, members, events and projects. Members ask for parts, admins approve them, and the stock keeps itself right.',
+    chips: ['FastAPI', 'Supabase', 'Postgres', 'React'],
     papers: [
-      { title: 'Done · Forward pass', description: 'One encoder block in NumPy' },
-      { title: 'Next · Backward pass', description: 'Written by hand' },
-      { title: 'Then · Check', description: 'Same weights as PyTorch' },
-      { title: 'Then · Contacts', description: 'Against DCA and ESM-2' },
+      { title: 'Part 1 · Schema', description: 'Requests tied to people, parts and projects' },
+      { title: 'Part 2 · Server', description: 'Every change checked for login and role' },
+      { title: 'Part 3 · App', description: 'One place for members and admins' },
+      { title: 'Now · In use', description: 'The club has moved over to it' },
     ],
-    figure: 'protein',
-    caseStudy: [
-      ['Why', 'We know millions of protein sequences but not what most of them look like in 3D, and a protein’s shape largely decides what it does.'],
-      ['How', 'A small encoder in NumPy, no ML libraries, trained to guess hidden amino acids. Then its attention maps are scored against real 3D contacts.'],
-      ['Hard part', 'Every operation by hand, starting from no biology at all. The backward pass will be checked against PyTorch with the same weights.'],
-      ['So far', 'The forward pass works for one full block: embeddings, four-head attention with a padding mask, layer norm and the feed-forward.'],
-      ['Next', 'Stack four blocks, train it, then compare its contacts with evolution statistics (DCA) and ESM-2 (35M).'],
+  },
+  {
+    id: 'protein', tab: 'protein-lm', color: '#e3b5cf', done: true,
+    kicker: 'Research', status: 'v1 finished',
+    title: 'A protein language model',
+    lead: 'A transformer written from scratch, forward and backward, and trained on protein sequences. Hide some of the amino acids and it guesses what they were.',
+    chips: ['NumPy', 'CuPy', 'PyTorch', 'Bioinformatics'],
+    link: { href: 'https://github.com/Karunya-Py/protein-transformer-from-scratch', label: 'Read the code' },
+    papers: [
+      { title: 'Done · By hand', description: 'Forward and backward pass' },
+      { title: 'Done · Trained', description: 'On 5,962 Ras proteins' },
+      { title: 'Done · Compared', description: 'ESM-2, on the same test' },
+      { title: 'Done · Checked', description: 'Same answers as PyTorch' },
     ],
   },
 ];
@@ -105,7 +108,7 @@ function Project({ p, i }) {
   }, [narrow]);
 
   return (
-    <article id={p.id} className={`pj${i % 2 ? ' pj-flip' : ''}${p.done ? ' is-built' : ' is-exploring'}`} aria-labelledby={`pj-${p.id}`}>
+    <article id={p.id} className={`pj${i % 2 ? ' pj-flip' : ''}${p.flagship ? '' : ' pj-lite'}${p.done ? ' is-built' : ' is-exploring'}`} aria-labelledby={`pj-${p.id}`}>
       {narrow ? (
         /* on a phone the folder would shrink its pages to unreadable sizes, so they become a plain list */
         <ol className="pj-steps" aria-label={`${p.title} milestones`}>
@@ -135,9 +138,9 @@ function Project({ p, i }) {
         </div>
       </div>
 
+      {p.flagship && <>
       <figure className="pj-fig">
-        {p.figure === 'spine' ? <SpineRun narrow={narrow} />
-          : narrow ? <FlowList items={PROTEIN_FLOW} label="The protein model" /> : <ProteinFigure />}
+        <SpineRun narrow={narrow} />
         {p.table && (
           <table className="pj-table">
             <caption>{p.table.caption}</caption>
@@ -149,6 +152,7 @@ function Project({ p, i }) {
       <dl className="pj-case">
         {p.caseStudy.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
       </dl>
+      </>}
     </article>
   );
 }
@@ -158,9 +162,7 @@ export default function Projects() {
     <section className="projects" id="projects" aria-labelledby="projects-h">
       <div className="pj-in">
         <p className="lbl pj-lbl">Projects</p>
-        <h2 id="projects-h" data-cursor="lens">Two things, built from scratch</h2>
-        {/* the hero's idea as a key: white (logic) is shipped, opal (imagination) is still being explored */}
-        <p className="pj-key"><span><i aria-hidden="true" />Shipped</span><span className="o"><i aria-hidden="true" />In progress</span></p>
+        <h2 id="projects-h" data-cursor="lens">What I’ve built</h2>
         <div className="pj-list">{PROJECTS.map((p, i) => <Project key={p.id} p={p} i={i} />)}</div>
       </div>
     </section>

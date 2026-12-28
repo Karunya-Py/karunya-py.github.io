@@ -1,5 +1,6 @@
 import About from './About.jsx';
 import Projects from './Projects.jsx';
+import OpenSource from './OpenSource.jsx';
 import Videos from './Videos.jsx';
 import Journey from './Journey.jsx';
 import Stack from './Stack.jsx';
@@ -11,7 +12,8 @@ export default function Sections() {
       {/* the black block the scroll camera fades into */}
       <About />
       <Projects />
-      {/* the video carousel comes right after projects, then the journey */}
+      <OpenSource />
+      {/* the video carousel comes after the work, then the journey */}
       <Videos />
       <Journey />
       <Stack />
