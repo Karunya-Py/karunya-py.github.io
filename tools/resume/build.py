@@ -39,13 +39,24 @@ PROTEIN = GH + 'Karunya-Py/protein-transformer-from-scratch'
 # the two October fixes link to commits: the account that opened those pull requests is gone
 FIXES = [
     ('pytest', a('Tracebacks from bad settings', GH + 'pytest-dev/pytest/pull/15637') + '; ' + a('crash on a bad minversion', GH + 'pytest-dev/pytest/pull/15685')),
-    ('Picard', a('Lyrics', GH + 'metabrainz/picard/pull/3707') + ' and ' + a('invalid tags', GH + 'metabrainz/picard/pull/3700') + ' that stopped music files saving'),
+    ('Picard', a('Lyrics', GH + 'metabrainz/picard/pull/3707') + ' and ' + a('tags', GH + 'metabrainz/picard/pull/3700') + ' that blocked saving; ' + a('Delete shortcut', GH + 'metabrainz/picard/pull/3711') + '; ' + a('help text', GH + 'metabrainz/picard/pull/3727')),
+    ('DocsGPT', a('Inputs lost when importing an API spec', GH + 'arc53/DocsGPT/pull/3479')),
     ('coverage.py', a('Wrong program name in per-command help', GH + 'coveragepy/coveragepy/pull/2452')),
     ('beets', a('Log messages that dropped the reason for a failure', GH + 'beetbox/beets/pull/7274')),
+    ('ListenBrainz', a('Fields missing from the artist map API docs', GH + 'metabrainz/listenbrainz-server/pull/4182')),
     ('git-cola', a('Silent failures when opening a repository', GH + 'git-cola/git-cola/commit/d98335f219178ff65b79bee460f8ef01a574e2b3') + '; ' + a('stale branch counts', GH + 'git-cola/git-cola/pull/1675')),
     ('IPython', a('WebP images detected as PNG and sized wrongly', GH + 'ipython/ipython/commit/82ced9331a24c89ed368fc1ed2436993ecf16d9a')),
 ]
-OSS = section('Open source', '<h3>9 fixes merged in 6 projects</h3><ul>' + ''.join(f'<li><b>{n}</b><span>{t}</span></li>' for n, t in FIXES) + '</ul>')
+# the one-page version puts the small ones on a single line, to stay on one page
+SMALL = ('coverage.py', 'beets', 'ListenBrainz')
+FIXES_ONE = [f for f in FIXES if f[0] not in SMALL] + [
+    ('Also', a('coverage.py help', GH + 'coveragepy/coveragepy/pull/2452') + ', ' + a('beets log messages', GH + 'beetbox/beets/pull/7274') + ', ' + a('ListenBrainz API docs', GH + 'metabrainz/listenbrainz-server/pull/4182')),
+]
+
+
+def oss(fixes):
+    return section('Open source', '<h3>13 fixes merged in 8 projects</h3><ul>' + ''.join(f'<li><b>{n}</b><span>{t}</span></li>' for n, t in fixes) + '</ul>')
+
 
 GITAM = item('GITAM University, Hyderabad', right='2025 – 2029', lines=['B.Tech, Computer Science (AI and ML). CGPA 9.0'])
 DEEKSHA = item('Deeksha Junior College', lines=['Class 12, Maths, Physics and Chemistry (TSBIE). 9.3'])
@@ -64,7 +75,7 @@ ONE = HEAD + section('Experience', item(
     'Protein transformer', 'Written from scratch', lines=[
         'Derived the backward pass by hand and matched PyTorch’s gradients. Guesses 20.9% of hidden amino acids in unseen proteins, against 9.5% for always guessing the most common.',
     ], tech='NumPy, CuPy, PyTorch', url=PROTEIN)
-) + OSS + section('Skills',
+) + oss(FIXES_ONE) + section('Skills',
     '<p class="first">Python, SQL, JavaScript, Java, C. Learning Rust.</p>'
     '<p>PyTorch, NumPy, LangGraph, MCP, Ollama, FastAPI, PostgreSQL, Docker, React</p>'
 ) + section('Education', GITAM + ACADEMY)
@@ -97,7 +108,7 @@ FULL = HEAD + section('Experience', item(
     + item('K_LIB', 'Library management for schools', lines=[
         'Designed the database for books, copies, members, loans and fines, with ISBN scanning and automatic overdue fines.',
     ], tech='Python, FastAPI, MySQL', bullets=True)
-) + OSS + section('Skills',
+) + oss(FIXES) + section('Skills',
     '<p class="first"><b>Languages</b> Python, SQL, JavaScript, Java, C. Learning Rust.</p>'
     '<p><b>AI and ML</b> LLM agents, MCP, LangGraph, RAG, Ollama, PyTorch, NumPy, scikit-learn, XGBoost</p>'
     '<p><b>Backend and web</b> FastAPI, Supabase, PostgreSQL, MySQL, Docker, React, Three.js</p>'
